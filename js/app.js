@@ -100,7 +100,7 @@ function renderMap(animate){
   const bottom = height - 40 - extra;
 
   // column headers
-  const heads = [['O','Your course','Core modules'],...WINDOWS.map(([w,a,b]) => [w,a,b]),['T','Where it leads','Career lines']];
+  const heads = [['O','Your course','Core modules'],...WINDOWS.map(([w,a,b]) => [w,a,b]),['T','Where it leads','Career pathways']];
   heads.forEach(([k,a,b]) => { const x = X[k]; const g = el('g', {}, svg);
     el('text', {x, y:38, 'text-anchor': k==='T' ? 'start' : 'middle', class:'col-h'}, g).textContent = a;
     el('text', {x, y:56, 'text-anchor': k==='T' ? 'start' : 'middle', class:'col-sub'}, g).textContent = b;
@@ -164,7 +164,7 @@ function renderMap(animate){
   Object.values(st).forEach(stn => {
     const k = stn.thru.length, h = Math.max(0, k-1)*LG + 14, ex = excluded(stn.m), mine = route[stn.w] === stn.m;
     const g = el('g', {class:'stn' + (ex ? ' ex' : '') + (mine ? ' mine' : ''), tabindex:0, role:'button', 'data-k':stn.w+'|'+stn.m,
-      'aria-label': short(stn.m) + (ex ? ', not available on your course' : '') + (k ? `, on ${k} career line${k>1?'s':''}` : '')}, gStn);
+      'aria-label': short(stn.m) + (ex ? ', not available on your course' : '') + (k ? `, on ${k} career pathway${k>1?'s':''}` : '')}, gStn);
     el('rect', {x:stn.x-14, y:stn.y-h/2, width:28, height:h, rx:7}, g);
     const lines_ = wrap(short(stn.m), 24);
     lines_.forEach((ln, i) => { const t = el('text', {x:stn.x, y:stn.y - h/2 - 8 - (lines_.length-1-i)*15, 'text-anchor':'middle', 'paint-order':'stroke', stroke:'#fdfbfc', 'stroke-width':5, 'stroke-linejoin':'round'}, g); t.textContent = ln; });
@@ -278,7 +278,7 @@ function openStrand(s){
     // links with other strands
     const mine = new Set(WINDOWS.map(([w]) => w + '|' + mainStop(s, w)));
     const links = ORDER.filter(o => o !== s).map(o => ({o, shared: WINDOWS.map(([w]) => w + '|' + mainStop(o, w)).filter(k => mine.has(k))})).filter(x => x.shared.length).sort((a,b) => b.shared.length - a.shared.length);
-    if(links.length){ h += `<h3>Where this line meets others</h3><p>These career lines share stops with this one, so you can keep both open or combine them.</p><ul class="plain">` +
+    if(links.length){ h += `<h3>Where this line meets others</h3><p>These career pathways share stops with this one, so you can keep both open or combine them.</p><ul class="plain">` +
       links.map(x => `<li>${strandChip(x.o)} shares ${x.shared.map(k => '<b>' + esc(short(k.split('|')[1])) + '</b>').join(' and ')}</li>`).join('') + '</ul>'; }
   } else {
     h += `<div class="note">These routes don't depend on your electives. What matters is fitness, experience, leadership and how you present your degree.</div>`;
@@ -293,7 +293,7 @@ function openStrand(s){
   const cnt = {}; rs.forEach(r => r.exp.forEach(e => { const k = e.trim(); cnt[k] = (cnt[k] || 0) + 1; }));
   const top = Object.entries(cnt).sort((a,b) => b[1] - a[1]).slice(0, 6);
   if(top.length) h += `<h3>Experience employers on this line look for</h3><ul class="plain">` + top.map(([k]) => `<li>${esc(k)}</li>`).join('') + '</ul>';
-  panel(c, 'Career line', S.name, h);
+  panel(c, 'Career pathway', S.name, h);
 }
 
 function moduleInfo(m){
@@ -312,7 +312,7 @@ function openStation(m, w){
   const roles = D.roles.map(r => ({r, e: r.els.find(e => e.m === m)})).filter(x => x.e).sort((a,b) => b.e.s - a.e.s || a.r.t.localeCompare(b.r.t));
   let h = ex ? `<div class="note warn">This elective isn't available on ${esc(D.courses[course].name)}.</div>` : '';
   h += moduleInfo(m);
-  if(onLines.length) h += `<h3>Main stop on these career lines</h3><div class="chips">${onLines.map(strandChip).join('')}</div>`;
+  if(onLines.length) h += `<h3>Main stop on these career pathways</h3><div class="chips">${onLines.map(strandChip).join('')}</div>`;
   if(alsoLines.length) h += `<h3>Also useful for</h3><div class="chips">${alsoLines.map(strandChip).join('')}</div>`;
   if(roles.length){ h += `<h3>Careers this module supports (${roles.length})</h3><ul class="roles">` + roles.slice(0, 14).map(({r, e}) => roleRow(r, (e.s === 2 ? '<b>Strong link.</b> ' : '') + esc(e.why))).join('') + '</ul>'; }
   if(!ex && !/Study Abroad/.test(m)) h += `<p style="margin-top:20px"><button class="btn" data-add="${w}|${esc(m)}">${route[w] === m ? 'In your route' : 'Add to my route'}</button></p>`;
@@ -321,7 +321,7 @@ function openStation(m, w){
 
 function openAbroad(){
   let h = `<p>Instead of taking a Year 2 elective, you can spend the whole of Year 2 semester 2 studying at a partner university abroad (60 credits).</p>
-  <h3>How it fits your route</h3><p>Study abroad isn't a stop on one career line. It keeps every line open, because you choose your final-year electives as normal when you come back, and it strengthens all of them.</p>
+  <h3>How it fits your route</h3><p>Study abroad isn't a stop on one career pathway. It keeps every line open, because you choose your final-year electives as normal when you come back, and it strengthens all of them.</p>
   <h3>What it builds</h3><ul class="plain">
     <li><b>Cultural awareness and inclusion:</b> understanding how sport, health and education work in another culture, and working with people from different backgrounds</li>
     <li><b>Languages:</b> everyday and professional language skills, even if you study in English</li>
@@ -339,7 +339,7 @@ function openAbroad(){
 function openOrigin(){
   const C = D.courses[course];
   const names = {L4:'Year 1 (Level 4)', L5:'Year 2 (Level 5)', L6:'Final year (Level 6)'};
-  let h = `<p>UCAS ${esc(C.ucas)}. Your core modules run through every career line. Your independent project, placements and volunteering let you specialise further.</p>`;
+  let h = `<p>UCAS ${esc(C.ucas)}. Your core modules run through every career pathway. Your independent project, placements and volunteering let you specialise further.</p>`;
   Object.entries(C.core).forEach(([k, ms]) => { h += `<h3>${names[k]}</h3><ul class="plain">${ms.map(m => `<li>${esc(m)}</li>`).join('')}</ul>`; });
   if(C.awards.length) h += `<h3>Qualifications you can gain</h3><ul class="plain">${C.awards.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`;
   if(C.accreditation.length) h += `<h3>Accreditation</h3><ul class="plain">${C.accreditation.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`;
@@ -428,7 +428,7 @@ document.addEventListener('click', e => { if(!e.target.closest('.search')) qres.
 /* ---------- go ---------- */
 renderCourses(); renderMap(true); renderSlots(); renderResults(); renderPG();
 { const tp = $('#trainPause'); if(tp){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) tp.parentElement.hidden = true; let off = false; tp.onclick = () => { off = !off; const svg = $('#map'); off ? svg.pauseAnimations() : svg.unpauseAnimations(); tp.textContent = off ? 'Start the moving trains' : 'Pause the moving trains'; tp.setAttribute('aria-pressed', off); }; } }
-// arriving from another page with a career line to show, e.g. map.html?line=coach
+// arriving from another page with a career pathway to show, e.g. map.html?line=coach
 { const ln = new URLSearchParams(location.search).get('line'); if(ln && D.strands[ln] && $('#map')){ setTimeout(() => { pin({lines:[ln]}); const t = $('#mappin'); scrollTo({top: t.getBoundingClientRect().top + scrollY - 84}); }, 50); } }
 function strandMix(){
   const chosen = WINDOWS.map(([w]) => route[w]).filter(Boolean); const per = {};

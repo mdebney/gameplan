@@ -602,3 +602,22 @@ body.screen .draftbar{display:none}
 .about h2{font-family:var(--display);font-stretch:110%;font-size:22px;margin:28px 0 8px}
 @media (max-width:980px){.supgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.whyl{grid-template-columns:repeat(2,minmax(0,1fr))}.sup{border-right:0}}
 @media (max-width:620px){.supgrid,.whyl{grid-template-columns:1fr}}
+
+/* ===== hero B preview: headline row, full-width board ===== */
+.top .brand b{white-space:nowrap}
+@media (max-width:1280px) and (min-width:861px){.top nav a{padding:8px 8px;font-size:14px}.search input{width:150px}}
+body.heroB .xhero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end;gap:20px 56px}
+body.heroB .xhero h1{max-width:none;font-size:clamp(40px,5.4vw,84px);margin:0}
+body.heroB .xhero-copy{display:contents}
+body.heroB .xhero-copy h1{grid-column:1}
+body.heroB .heroside{grid-column:2}
+body.heroB .board{grid-column:1/-1;margin-top:18px}
+body.heroB .stats{margin-top:6px}
+@media (max-width:980px){body.heroB .xhero{grid-template-columns:1fr}body.heroB .heroside,body.heroB .xhero-copy h1{grid-column:1}}
+
+.whyl img{display:block;height:52px;width:auto;margin-bottom:10px;background:#fff;border-radius:8px;padding:4px}
+.endh{font-family:var(--display);font-stretch:110%;font-size:20px;margin:30px 0 10px}
+.endl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 30px}
+.endl li{display:flex;gap:14px;align-items:center;font-size:15px}
+.endl img{height:52px;width:auto;flex:none;background:#fff;border-radius:8px;padding:4px}
+@media (max-width:760px){.endl{grid-template-columns:1fr}}

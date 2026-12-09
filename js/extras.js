@@ -160,7 +160,7 @@ const countries = new Set(J.filter(j => j.r === 'world').map(j => (j.l.match(/(U
 const stats = [
   [J.length, 'real jobs and opportunities found since December 2026'],
   [J.filter(j => j.r === 'local').length, 'in Sheffield and South Yorkshire'],
-  [ORDER.length + 1, 'career lines to explore'],
+  [ORDER.length + 1, 'career pathways to explore'],
   [D.pg.courses.filter(p => p.verified !== false).length, 'Hallam postgraduate next stops']
 ];
 if($('#stats')) $('#stats').innerHTML = stats.map(([n, t]) => `<div><dt data-n="${n}">${reduce ? n : 0}</dt><dd>${esc(t)}</dd></div>`).join('');
@@ -215,7 +215,7 @@ function renderResult(){
   const top = Object.entries(score).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const max = top[0][1];
   const order = [1, 0, 2].filter(i => top[i]);
-  const podium = `<div class="podium" aria-label="Your top three career lines">${order.map(i => { const [s] = top[i]; return `<div class="pod p${i + 1}" style="--c:${COLOURS[s]};--ct:${textOn(s)}"><span class="pname">${esc(D.strands[s].name)}</span><span class="pblock"><b>${['1st', '2nd', '3rd'][i]}</b></span></div>`; }).join('')}</div>`;
+  const podium = `<div class="podium" aria-label="Your top three career pathways">${order.map(i => { const [s] = top[i]; return `<div class="pod p${i + 1}" style="--c:${COLOURS[s]};--ct:${textOn(s)}"><span class="pname">${esc(D.strands[s].name)}</span><span class="pblock"><b>${['1st', '2nd', '3rd'][i]}</b></span></div>`; }).join('')}</div>`;
   $('#quizBody').innerHTML = `<h3 class="qq">Your podium</h3>${podium}<ol class="qres">${top.map(([s, v], i) => {
     const n = J.filter(j => j.s === s).length;
     return `<li style="--c:${COLOURS[s]}"><span class="qbar" style="--w:${Math.round(v/max*100)}%"></span><div class="qrow"><b>${esc(D.strands[s].name)}</b><span class="qbtns"><button class="btn small" data-show="${s}">Show on the map</button><button class="btn small ghost" data-jobs="${s}">${n} real jobs</button></span></div><p>${esc(D.strands[s].blurb || '')}</p></li>`; }).join('')}</ol><p class="qcard"><button class="btn big" id="qcardbtn">Make my Game Plan card</button> <button class="linkbtn" id="qagain">Start again</button></p>`;

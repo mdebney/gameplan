@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Plan: Map your route into a sport career | Sheffield Hallam University</title>
-<meta name="description" content="Real sport jobs, career lines and elective choices for students in the School of Sport and Physical Activity at Sheffield Hallam University.">
+<meta name="description" content="Real sport jobs, career pathways and elective choices for students in the School of Sport and Physical Activity at Sheffield Hallam University.">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/v2.css">
@@ -28,7 +28,7 @@
 <section class="xhero" aria-labelledby="h1">
     <div class="xhero-copy">
       <h1 id="h1">Where could your degree take&nbsp;you?</h1>
-      <p class="lede">Your course, your choices, your direction. Explore twelve career lines, real sport jobs found every week, and the electives that keep your options open from Sheffield to anywhere.</p>
+      <p class="lede">Your course, your choices, your direction. Explore twelve career pathways, real sport jobs found every week, and the electives that keep your options open from Sheffield to anywhere.</p>
       <div class="ctas">
         <a class="btn big" href="#quiz">Find my line in 60 seconds</a>
         <a class="btn big ghost-light" href="jobs.html">See real jobs</a>
@@ -50,7 +50,7 @@
 <section class="quiz" id="quiz" aria-labelledby="quizh">
     <div class="quiz-in">
       <h2 id="quizh">Find your line</h2>
-      <p class="sub">Five quick questions. No wrong answers. We'll show you the career lines that fit you best.</p>
+      <p class="sub">Five quick questions. No wrong answers. We'll show you the career pathways that fit you best.</p>
       <div class="track" aria-hidden="true"><span class="track-fill" id="trackFill"></span><span class="track-train" id="trackTrain"></span></div>
       <div id="quizBody" aria-live="polite"></div>
     </div>
@@ -61,14 +61,19 @@
   <div class="tz tz-new"><div class="tz-vis" id="tzNew"></div><b>New this week</b><a href="jobs.html">See all real jobs</a></div>
 </section>
 <section class="why" aria-labelledby="whyh">
-  <h2 id="whyh">Why sport at Hallam</h2>
+  <h2 id="whyh">Why study sport at Hallam</h2>
   <ul class="whyl">
-    <li><b>CIMSPA three-star Enhancing</b><span>The first university assessed under CIMSPA's quality framework, awarded its highest rating</span></li>
-    <li><b>CASES</b><span>Sport and Exercise Science is endorsed and accredited by the Chartered Association of Sport and Exercise Sciences</span></li>
+    <li><img src="img/badges/cimspa.png" alt="CIMSPA Education Partner, Quality Assured: Enhancing" height="48"><b>CIMSPA three-star Enhancing</b><span>The first university assessed under CIMSPA's quality framework, awarded its highest rating</span></li>
+    <li><img src="img/badges/qs.png" alt="QS World University Rankings 2026: top 150 for sports-related subjects" height="56"><b>World top 150 for sport</b><span>QS World University Rankings 2026, sports-related subjects</span></li>
+    <li><img src="img/badges/tef.png" alt="TEF 2023 Gold" height="56"><b>TEF Gold</b><span>Teaching Excellence Framework 2023 (next review due in 2027)</span></li>
     <li><b>Work experience built in</b><span>A 200-hour placement in Year 2 (250 clinical hours on Sports Therapy), plus an optional placement year</span></li>
-    <li><b>World top 150 for sport</b><span>Taught in a city with clubs in every major sport</span></li>
     <li class="todo" data-fill="go"><b>[Graduate Outcomes figure]</b><span>To be added: graduates in work or further study</span></li>
     <li class="todo" data-fill="go2"><b>[Graduate Outcomes figure]</b><span>To be added: graduates in highly skilled roles</span></li>
+  </ul>
+  <h3 class="endh">Course endorsements</h3>
+  <ul class="endl">
+    <li><img src="img/badges/cases.png" alt="CASES Undergraduate Endorsement Scheme" height="52"><span><b>Sport and Exercise Science</b> is endorsed through the CASES Undergraduate Endorsement Scheme (Chartered Association of Sport and Exercise Sciences)</span></li>
+    <li><img src="img/badges/sst.png" alt="The Society of Sports Therapists" height="52"><span><b>Sports Therapy</b> students are insured to practise pitch-side first aid and sports massage through a Year 1 module, with The Society of Sports Therapists</span></li>
   </ul>
 </section>
 <section class="rlinesec"><h2>Your route through Game Plan</h2><nav class="rline big" aria-label="Your route through Game Plan"><ol><li><a href="index.html#quiz"><i aria-hidden="true"></i><b>Find your line</b><span>Five quick questions</span></a></li><li><a href="map.html"><i aria-hidden="true"></i><b>Route map</b><span>See which electives lead where, and build your own route</span></a></li><li><a href="jobs.html"><i aria-hidden="true"></i><b>Real jobs</b><span>Browse real jobs, placements and internships we have found</span></a></li><li><a href="pay.html"><i aria-hidden="true"></i><b>Pay</b><span>What you could earn as you progress</span></a></li><li><a href="passport.html"><i aria-hidden="true"></i><b>Skills passport</b><span>Track your experience and skills against the careers you want</span></a></li><li><a href="stories.html"><i aria-hidden="true"></i><b>Graduate stories</b><span>Where Hallam sport graduates are now, and how they got there</span></a></li><li><a href="next-steps.html"><i aria-hidden="true"></i><b>Next steps</b><span>Postgraduate study at Hallam and where to get support</span></a></li></ol></nav></section>
@@ -90,10 +95,10 @@
       <canvas id="cardCanvas" width="1080" height="1350" aria-label="Your Game Plan card"></canvas>
       <div class="cardCtl">
         <label>Your name (optional)<input id="cardName" maxlength="32" autocomplete="off"></label>
-        <label>Career line<select id="cardLine"></select></label>
+        <label>Career pathway<select id="cardLine"></select></label>
         <button class="linkbtn" id="cardShuffle">Show a different destination job</button>
         <p class="cardBtns"><button class="btn" id="cardSave">Save image</button> <button class="btn ghost" id="cardShare" hidden>Share</button></p>
-        <p class="cardNote">Your electives come from Build your route. If you haven't chosen yet, the card uses the main electives for your career line.</p>
+        <p class="cardNote">Your electives come from Build your route. If you haven't chosen yet, the card uses the main electives for your career pathway.</p>
       </div>
     </div>
   </div>

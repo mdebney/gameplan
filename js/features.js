@@ -157,14 +157,14 @@ function radarSVG(series){
     const words = s.split(' '), lines = []; words.forEach(w => { const l = lines[lines.length-1]; if(l && (l + ' ' + w).length <= 14) lines[lines.length-1] = l + ' ' + w; else lines.push(w); });
     g += `<text class="rl" x="${lx}" y="${ly - (lines.length - 1) * 6}" text-anchor="${anchor}">${lines.map((l, k) => `<tspan x="${lx}" dy="${k ? 12 : 0}">${esc(l)}</tspan>`).join('')}</text>`; });
   series.forEach(sr => { g += `<polygon class="rp ${sr.cls || ''}" style="--c:${sr.c}" points="${SKILLS.map((s, i) => pt(i, Math.max(0.02, sr.v[s] || 0)).join(',')).join(' ')}"/>`; });
-  return `<svg viewBox="0 0 520 440" class="radar" role="img" aria-label="Radar chart comparing your skills with your chosen career lines">${g}</svg>`;
+  return `<svg viewBox="0 0 520 440" class="radar" role="img" aria-label="Radar chart comparing your skills with your chosen career pathways">${g}</svg>`;
 }
 function renderPassport(){
   const box = $('#passport'); if(!box) return;
   const want = '', demand = '';
   const nStamps = Object.keys(pp.stamps).length;
-  const lineSel = `<select id="ppline"><option value="">Choose a career line</option>${LINES.map(s => `<option value="${s}" ${pp.line === s ? 'selected' : ''}>${esc(D.strands[s].name)}</option>`).join('')}</select>`;
-  // radar: the student's ratings against the skills profile of up to two career lines (from real adverts)
+  const lineSel = `<select id="ppline"><option value="">Choose a career pathway</option>${LINES.map(s => `<option value="${s}" ${pp.line === s ? 'selected' : ''}>${esc(D.strands[s].name)}</option>`).join('')}</select>`;
+  // radar: the student's ratings against the skills profile of up to two career pathways (from real adverts)
   const mine = Object.fromEntries(SKILLS.map(s => [s, pp.skills[s] !== undefined ? (pp.skills[s] + 1) / 5 : 0]));
   const last = pp.checkins.length ? pp.checkins[pp.checkins.length - 1].skills || {} : null;
   const lines = [pp.line, pp.line2].filter((s, i, a) => s && a.indexOf(s) === i);
@@ -199,7 +199,7 @@ function renderPassport(){
       <img src="img/sspa-white.png" alt="Sheffield Hallam University, School of Sport and Physical Activity" width="220" height="56">
       <p class="pp-title">Skills passport</p>
       <label class="pp-field">Your name (stays on your device)<input id="ppname" value="${esc(pp.name)}" autocomplete="off"></label>
-      <label class="pp-field">Career line you're aiming for${lineSel}</label>
+      <label class="pp-field">Career pathway you're aiming for${lineSel}</label>
       <label class="pp-field">Also interested in${lineSel2}</label>
       <p class="pp-count"><b>${nStamps}</b> stamp${nStamps === 1 ? '' : 's'} collected</p>
     </div>
@@ -301,7 +301,7 @@ async function drawCard(){
   ctx.font = F(700, 42); ctx.fillStyle = 'rgba(255,255,255,.85)';
   ctx.fillText(name ? name : courseName(), 80, 520);
   if(name){ ctx.font = F(500, 32); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText(courseName(), 80, 566); }
-  // career line badge
+  // career pathway badge
   ctx.fillStyle = c; const by = 620; ctx.beginPath(); ctx.roundRect(80, by, W - 160, 96, 48); ctx.fill();
   ctx.fillStyle = textOn(s); ctx.font = F(800, 44); ctx.fillText(D.strands[s].name, 120, by + 62);
   // route with stations
