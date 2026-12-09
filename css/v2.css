@@ -621,3 +621,18 @@ body.heroB .stats{margin-top:6px}
 .endl li{display:flex;gap:14px;align-items:center;font-size:15px}
 .endl img{height:68px;width:auto;flex:none;background:#fff;border-radius:8px;padding:4px}
 @media (max-width:760px){.endl{grid-template-columns:1fr}}
+
+/* ===== hero C: board first, headline row below ===== */
+.xhero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:28px 56px}
+.xhero .board{grid-column:1/-1;order:-1}
+.xhero-copy{display:contents}
+.xhero h1{grid-column:1;max-width:none;font-size:clamp(38px,4.8vw,76px);margin:0}
+.heroside{grid-column:2}
+.heroside .lede{margin-bottom:20px}
+@media (max-width:980px){.xhero{grid-template-columns:1fr}.xhero h1,.heroside{grid-column:1}}
+/* glossary marker: not red, so it can't look like a spelling mistake */
+.gl{text-decoration:underline dotted currentColor;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.gl::after{content:"?";display:inline-grid;place-items:center;width:15px;height:15px;margin-left:3px;border-radius:50%;font-size:10.5px;font-weight:700;line-height:1;vertical-align:2px;background:rgba(103,33,70,.12);color:var(--maroon);text-decoration:none}
+.xhero .gl::after,.sec-head.light .gl::after,.jobs .gl::after,.storiessec .gl::after{background:rgba(255,255,255,.22);color:#fff}
+.pg-index .xhero{padding-top:clamp(18px,2.5vw,32px)}
+@media (max-width:620px){.board-from{display:none}}

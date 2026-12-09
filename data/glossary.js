@@ -14,7 +14,7 @@ window.GLOSSARY = {
  'Band 5': 'An NHS pay grade (Agenda for Change). Band 5 is usually where newly qualified health professionals start; higher bands are more senior.',
  'Band 6': 'An NHS pay grade (Agenda for Change), a step up from Band 5, usually with more experience or specialist responsibility.',
  'Band 4': 'An NHS pay grade (Agenda for Change) often used for assistant and associate practitioner roles.',
- 'ITMMiF': "Intermediate Trauma Medical Management in Football: The FA's pitch-side trauma and emergency care qualification, required for medical staff in many football clubs and academies. It isn't part of the Sports Therapy course at Hallam, which includes insurance to practise through a Year 1 module.",
+ 'ITMMiF': "Intermediate Trauma Medical Management in Football: The FA's pitch-side trauma and emergency care qualification, often asked for in football medical roles.",
  'UKSCA': 'UK Strength and Conditioning Association. Its accreditation (ASCC) is the recognised professional standard for strength and conditioning coaches in the UK.',
  'CASES': 'Chartered Association of Sport and Exercise Sciences (formerly BASES): the UK professional body for sport and exercise scientists. It accredits practitioners and endorses courses.',
  'CIMSPA': 'Chartered Institute for the Management of Sport and Physical Activity: the professional body for the UK sport and physical activity workforce.',
