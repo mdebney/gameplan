@@ -1,0 +1,38 @@
+"""Rebuild data/jobs.js from the weekly job finds data.json.
+Usage, from anywhere: python3 tools/build_jobs.py /path/to/data.json"""
+import json, re, sys, os, datetime
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+src = sys.argv[1]  # path to the job finds data.json
+j = json.load(open(src))
+s = open(os.path.join(ROOT, 'data/data.js')).read()
+D = json.loads(s[s.index('{'):s.rindex('}')+1])
+name2id = {v['name']: k for k, v in D['strands'].items()}
+LOCAL = re.compile(r'sheffield|rotherham|barnsley|doncaster|south yorkshire', re.I)
+WORLD = re.compile(r'\(international|; international|international[,)]|\busa\b|united states|australia|new zealand|canada|ireland|dublin|qatar|dubai|uae|singapore|switzerland|germany|france|spain|netherlands|hong kong|saudi|japan|india|europe\b|norway|sweden|denmark|italy', re.I)
+NI = re.compile(r'belfast|northern ireland', re.I)
+import sys as _s; _s.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from places import UK as PUK, WORLD as PW
+from skills import tag as skill_tag
+def geo(l, d):
+    l = (l or '').lower(); hits = sorted((l.find(k), -len(k), k) for k in d if re.search(r'(?<![a-z])' + re.escape(k) + r'(?![a-z])', l))
+    return list(d[hits[0][2]]) if hits else None
+out = []; seen = set()
+for a in j['adverts']:
+    key = (re.sub(r'\W+', '', (a.get('title') or '').lower()), re.sub(r'\W+', '', (a.get('employer') or '').lower())[:8])
+    if key in seen: continue
+    seen.add(key)
+    loc = a.get('location') or ''
+    if LOCAL.search(loc): region = 'local'
+    elif WORLD.search(loc) and not NI.search(loc): region = 'world'
+    else: region = 'uk'
+    sid = name2id.get(a.get('strand'), 'wider')
+    summ = a.get('summary') or ''
+    out.append({k: v for k, v in {
+        't': a.get('title'), 'e': a.get('employer'), 'l': loc, 'r': region, 's': sid,
+        'st': a.get('stage') or 'early', 'ty': ('course' if re.search(r'\b(pgce|msc|ma|phd studentship)\b', (a.get('title') or ''), re.I) and not re.search(r'studentship|intern', (a.get('title') or ''), re.I) else (a.get('type') or 'job')),
+        'p': a.get('salary') or '', 'c': a.get('closes') or '', 'f': a.get('found') or '',
+        'u': a.get('url') or '', 'pw': a.get('pathway') or '', 'sum': summ,
+        'n': a.get('progressionNote') or '', 'rq': a.get('requirements') or None, 'de': a.get('desirable') or None,
+        'du': a.get('duties') or None, 'qu': a.get('qualifications') or None, 'qa': a.get('qualities') or None, 'co': a.get('contract') or '', 'sk': skill_tag(a), 'so': a.get('source') or '', 'g': geo(loc, PW if region == 'world' else ({k: v for k, v in PUK.items() if k in ('sheffield','rotherham','barnsley','doncaster','conisbrough')} if region == 'local' else PUK))}.items() if v not in ('', None, [])})
+open(os.path.join(ROOT, 'data/jobs.js'), 'w').write('window.JOBS_DATA=' + json.dumps({'updated': j.get('updated'), 'jobs': out}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+from collections import Counter
+print(len(out), Counter(o['r'] for o in out), Counter(o['s'] for o in out))

@@ -12,3 +12,11 @@ Interactive careers and electives guide for students and applicants in the Schoo
 - Nothing about students is stored: quiz results and the skills passport stay in the student's own browser.
 
 Maintained by Dr Matt Debney (m.debney@shu.ac.uk).
+
+## Weekly job updates
+
+Scheduled searches (Monday night and Thursday night) update the job finds and then run:
+
+    python3 tools/build_jobs.py /path/to/data.json
+
+This rewrites `data/jobs.js` only. Pages, styles and other data are never changed by the automatic runs.
