@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Plan: Map your route into a sport career | Sheffield Hallam University</title>
+<meta name="description" content="Real sport jobs, career lines and elective choices for students in the School of Sport and Physical Activity at Sheffield Hallam University.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/v2.css">
+</head>
+<body class="pg-index">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Game Plan home"><img src="img/sspa-white.png" alt="Sheffield Hallam University, School of Sport and Physical Activity" width="160" height="41"><b>Game Plan</b></a>
+  <button class="menubtn" id="menubtn" aria-expanded="false" aria-controls="mainnav">Menu</button>
+  <nav aria-label="Main" id="mainnav"><a href="index.html#quiz">Find your line</a><a href="map.html">Route map</a><a href="jobs.html">Real jobs</a><a href="pay.html">Pay</a><a href="passport.html">Skills passport</a><a href="stories.html">Graduate stories</a><a href="next-steps.html">Next steps</a></nav>
+  <div class="search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#672146" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search careers" aria-label="Search careers" autocomplete="off">
+    <ul id="qres" hidden></ul>
+  </div>
+</header>
+<div class="draftbar" role="note"><b>Draft for review.</b> Not for students yet. Career links, skills links and pay figures are being checked by course leaders. Comments to Matt Debney.</div>
+
+<main id="main">
+<section class="xhero" aria-labelledby="h1">
+    <div class="xhero-copy">
+      <h1 id="h1">Where could your degree take&nbsp;you?</h1>
+      <p class="lede">Your course, your choices, your direction. Explore twelve career lines, real sport jobs found every week, and the electives that keep your options open from Sheffield to anywhere.</p>
+      <div class="ctas">
+        <a class="btn big" href="#quiz">Find my line in 60 seconds</a>
+        <a class="btn big ghost-light" href="jobs.html">See real jobs</a>
+      </div>
+    </div>
+    <div class="board" id="board" aria-label="Departures board showing real jobs we have found">
+      <div class="board-top">
+        <span class="board-title">Departures</span>
+        <span class="board-from">from Sheffield Hallam</span>
+        <span class="board-clock" id="clock" aria-hidden="true">00:00</span><button class="board-pause" id="boardPause" aria-pressed="false" aria-label="Pause the departures board">Pause</button>
+      </div>
+      <div class="board-head" aria-hidden="true"><span>Line</span><span>Destination</span><span class="h-emp">Employer</span><span class="h-where">Where</span></div>
+      <ol class="board-rows" id="boardRows"></ol>
+      <p class="board-foot">Tap a departure to see the full advert.</p>
+    </div>
+    <aside class="screen-side" id="screenSide"></aside>
+    <dl class="stats" id="stats"></dl>
+  </section>
+<section class="quiz" id="quiz" aria-labelledby="quizh">
+    <div class="quiz-in">
+      <h2 id="quizh">Find your line</h2>
+      <p class="sub">Five quick questions. No wrong answers. We'll show you the career lines that fit you best.</p>
+      <div class="track" aria-hidden="true"><span class="track-fill" id="trackFill"></span><span class="track-train" id="trackTrain"></span></div>
+      <div id="quizBody" aria-live="polite"></div>
+    </div>
+  </section>
+<section class="teasers" aria-label="Game Plan at a glance">
+  <a class="tz tz-map" href="jobs.html?view=map"><span class="tz-vis" id="tzMap"></span><b>Where the jobs are</b><span>From Sheffield to Sydney. Explore the jobs map</span></a>
+  <a class="tz tz-pay" href="pay.html"><span class="tz-vis" id="tzPay"></span><b>What you could earn</b><span id="tzPayCap">Pay from starting out to the top jobs</span></a>
+  <div class="tz tz-new"><div class="tz-vis" id="tzNew"></div><b>New this week</b><a href="jobs.html">See all real jobs</a></div>
+</section>
+<section class="why" aria-labelledby="whyh">
+  <h2 id="whyh">Why sport at Hallam</h2>
+  <ul class="whyl">
+    <li><b>CIMSPA three-star Enhancing</b><span>The first university assessed under CIMSPA's quality framework, awarded its highest rating</span></li>
+    <li><b>CASES</b><span>Sport and Exercise Science is endorsed and accredited by the Chartered Association of Sport and Exercise Sciences</span></li>
+    <li><b>Work experience built in</b><span>A 200-hour placement in Year 2 (250 clinical hours on Sports Therapy), plus an optional placement year</span></li>
+    <li><b>World top 150 for sport</b><span>Taught in a city with clubs in every major sport</span></li>
+    <li class="todo" data-fill="go"><b>[Graduate Outcomes figure]</b><span>To be added: graduates in work or further study</span></li>
+    <li class="todo" data-fill="go2"><b>[Graduate Outcomes figure]</b><span>To be added: graduates in highly skilled roles</span></li>
+  </ul>
+</section>
+<section class="rlinesec"><h2>Your route through Game Plan</h2><nav class="rline big" aria-label="Your route through Game Plan"><ol><li><a href="index.html#quiz"><i aria-hidden="true"></i><b>Find your line</b><span>Five quick questions</span></a></li><li><a href="map.html"><i aria-hidden="true"></i><b>Route map</b><span>See which electives lead where, and build your own route</span></a></li><li><a href="jobs.html"><i aria-hidden="true"></i><b>Real jobs</b><span>Browse real jobs, placements and internships we have found</span></a></li><li><a href="pay.html"><i aria-hidden="true"></i><b>Pay</b><span>What you could earn as you progress</span></a></li><li><a href="passport.html"><i aria-hidden="true"></i><b>Skills passport</b><span>Track your experience and skills against the careers you want</span></a></li><li><a href="stories.html"><i aria-hidden="true"></i><b>Graduate stories</b><span>Where Hallam sport graduates are now, and how they got there</span></a></li><li><a href="next-steps.html"><i aria-hidden="true"></i><b>Next steps</b><span>Postgraduate study at Hallam and where to get support</span></a></li></ol></nav></section>
+<nav class="upnext" aria-label="Next page"><a class="un-next" href="map.html"><small>Up next</small><b>Route map</b><span>See which electives lead where, and build your own route</span><i aria-hidden="true">→</i></a></nav>
+</main>
+
+<footer>
+  <p><b>About this information.</b> Game Plan's jobs and career details come from real adverts and official sources, collected from December 2026 onwards. Salaries are examples from those sources, not guarantees, and links to adverts may expire. Elective-to-career links are a draft for review by module leaders and course leaders.</p>
+  <img class="flogo" src="img/sspa-colour.png" alt="Sheffield Hallam University, School of Sport and Physical Activity" width="260" height="66">
+  <p>Game Plan, School of Sport and Physical Activity, Sheffield Hallam University. <a href="about.html">About, accessibility and privacy</a></p>
+  <p><button class="linkbtn" id="screenBtn">Open-day screen mode</button></p>
+</footer>
+
+<div class="cardDlg" id="cardDlg" hidden role="dialog" aria-modal="true" aria-labelledby="cardh">
+  <div class="cardBox">
+    <button class="x" id="cardClose" aria-label="Close">×</button>
+    <h2 id="cardh">My Game Plan card</h2>
+    <div class="cardGrid">
+      <canvas id="cardCanvas" width="1080" height="1350" aria-label="Your Game Plan card"></canvas>
+      <div class="cardCtl">
+        <label>Your name (optional)<input id="cardName" maxlength="32" autocomplete="off"></label>
+        <label>Career line<select id="cardLine"></select></label>
+        <button class="linkbtn" id="cardShuffle">Show a different destination job</button>
+        <p class="cardBtns"><button class="btn" id="cardSave">Save image</button> <button class="btn ghost" id="cardShare" hidden>Share</button></p>
+        <p class="cardNote">Your electives come from Build your route. If you haven't chosen yet, the card uses the main electives for your career line.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="totop" id="totop">Back to top ↑</button>
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-hidden="true" aria-labelledby="ptitle" role="dialog">
+  <header id="phead"><button class="x" id="pclose" aria-label="Close"><span aria-hidden="true">×</span> Close</button><div id="phtop"></div></header>
+  <div class="body" id="pbody"></div>
+</aside>
+
+<script src="data/data.js"></script>
+<script src="data/jobs.js"></script>
+<script src="data/stories.js"></script>
+<script src="data/modules.js"></script>
+<script src="data/glossary.js"></script>
+<script src="data/maps.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/app.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/features.js"></script>
+</body>
+</html>

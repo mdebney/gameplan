@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Plan: Real jobs | Sheffield Hallam University</title>
+<meta name="description" content="Real sport jobs, career lines and elective choices for students in the School of Sport and Physical Activity at Sheffield Hallam University.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/v2.css">
+</head>
+<body class="pg-jobs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Game Plan home"><img src="img/sspa-white.png" alt="Sheffield Hallam University, School of Sport and Physical Activity" width="160" height="41"><b>Game Plan</b></a>
+  <button class="menubtn" id="menubtn" aria-expanded="false" aria-controls="mainnav">Menu</button>
+  <nav aria-label="Main" id="mainnav"><a href="index.html#quiz">Find your line</a><a href="map.html">Route map</a><a href="jobs.html" aria-current="page" class="on">Real jobs</a><a href="pay.html">Pay</a><a href="passport.html">Skills passport</a><a href="stories.html">Graduate stories</a><a href="next-steps.html">Next steps</a></nav>
+  <div class="search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#672146" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search careers" aria-label="Search careers" autocomplete="off">
+    <ul id="qres" hidden></ul>
+  </div>
+</header>
+<div class="draftbar" role="note"><b>Draft for review.</b> Not for students yet. Career links, skills links and pay figures are being checked by course leaders. Comments to Matt Debney.</div>
+
+<main id="main">
+<nav class="rline" aria-label="Your route through Game Plan"><ol><li><a href="index.html"><i aria-hidden="true"></i><b>Home</b></a></li><li><a href="map.html"><i aria-hidden="true"></i><b>Route map</b></a></li><li class=cur><a href="jobs.html" aria-current="page"><i aria-hidden="true"></i><b>Real jobs</b></a></li><li><a href="pay.html"><i aria-hidden="true"></i><b>Pay</b></a></li><li><a href="passport.html"><i aria-hidden="true"></i><b>Skills passport</b></a></li><li><a href="stories.html"><i aria-hidden="true"></i><b>Graduate stories</b></a></li><li><a href="next-steps.html"><i aria-hidden="true"></i><b>Next steps</b></a></li></ol></nav><section class="jobs" id="jobs" aria-labelledby="jobsh">
+    <div class="sec-head light">
+      <h1 id="jobsh">Real jobs we've found</h1>
+      <p>Every week we search for real sport jobs, placements and internships, starting close to home in Sheffield and reaching right around the world. Closed adverts stay here as dated examples, so you can see what employers ask for.</p>
+      <p class="disclaim">These are real adverts from employers across the sector, not a Hallam vacancy service. For live vacancies and placements, use Hallam's careers service.</p>
+    </div>
+    <div class="viewtabs" role="group" aria-label="How to view jobs" id="jview"></div>
+    <div class="jfilters">
+      <div class="seg" role="group" aria-label="Where" id="fRegion"></div>
+      <div class="linechips" role="group" aria-label="Career line" id="fLine"></div>
+      <div class="seg small" role="group" aria-label="Career stage" id="fStage"></div>
+    </div>
+    <div class="jbar"><p class="jcount" id="jcount" aria-live="polite"></p></div>
+    <div class="tickets" id="tickets"></div>
+    <div class="jmapwrap" id="jmapwrap" hidden>
+      <div class="seg small" role="group" aria-label="Map area" id="jmapview"><button data-m="local" aria-pressed="false">Sheffield &amp; South Yorkshire</button><button data-m="uk" aria-pressed="true">UK</button><button data-m="world" aria-pressed="false">World</button></div>
+      <div class="jmap" id="jmap"></div>
+      <p class="jmapnote" id="jmapnote"></p>
+    </div>
+    <p class="more"><button class="btn ghost-light" id="jmore">Show more jobs</button></p>
+  </section>
+<nav class="upnext" aria-label="Next page"><a class="un-back" href="map.html">← Route map</a><a class="un-next" href="pay.html"><small>Up next</small><b>Pay</b><span>What you could earn as you progress</span><i aria-hidden="true">→</i></a></nav>
+</main>
+
+<footer>
+  <p><b>About this information.</b> Game Plan's jobs and career details come from real adverts and official sources, collected from December 2026 onwards. Salaries are examples from those sources, not guarantees, and links to adverts may expire. Elective-to-career links are a draft for review by module leaders and course leaders.</p>
+  <img class="flogo" src="img/sspa-colour.png" alt="Sheffield Hallam University, School of Sport and Physical Activity" width="260" height="66">
+  <p>Game Plan, School of Sport and Physical Activity, Sheffield Hallam University. <a href="about.html">About, accessibility and privacy</a></p>
+  
+</footer>
+
+<div class="cardDlg" id="cardDlg" hidden role="dialog" aria-modal="true" aria-labelledby="cardh">
+  <div class="cardBox">
+    <button class="x" id="cardClose" aria-label="Close">×</button>
+    <h2 id="cardh">My Game Plan card</h2>
+    <div class="cardGrid">
+      <canvas id="cardCanvas" width="1080" height="1350" aria-label="Your Game Plan card"></canvas>
+      <div class="cardCtl">
+        <label>Your name (optional)<input id="cardName" maxlength="32" autocomplete="off"></label>
+        <label>Career line<select id="cardLine"></select></label>
+        <button class="linkbtn" id="cardShuffle">Show a different destination job</button>
+        <p class="cardBtns"><button class="btn" id="cardSave">Save image</button> <button class="btn ghost" id="cardShare" hidden>Share</button></p>
+        <p class="cardNote">Your electives come from Build your route. If you haven't chosen yet, the card uses the main electives for your career line.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="totop" id="totop">Back to top ↑</button>
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-hidden="true" aria-labelledby="ptitle" role="dialog">
+  <header id="phead"><button class="x" id="pclose" aria-label="Close"><span aria-hidden="true">×</span> Close</button><div id="phtop"></div></header>
+  <div class="body" id="pbody"></div>
+</aside>
+
+<script src="data/data.js"></script>
+<script src="data/jobs.js"></script>
+<script src="data/stories.js"></script>
+<script src="data/modules.js"></script>
+<script src="data/glossary.js"></script>
+<script src="data/maps.js"></script>
+<script src="js/app.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/features.js"></script>
+</body>
+</html>

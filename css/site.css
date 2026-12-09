@@ -1,0 +1,170 @@
+/* Your Route — School of Sport and Physical Activity, Sheffield Hallam University
+   Brand: Hallam Maroon #672146, Collegiate Crimson #ac145a, Hallam Pink #e31c79, Peaks Pink #f4cdd4 */
+:root{
+  --maroon:#672146; --crimson:#ac145a; --pink:#e31c79; --peaks:#f4cdd4;
+  --ink:#2b0f1f; --ink-2:#5a4452; --rule:#e8d9e0; --paper:#fdfbfc; --panel:#ffffff;
+  --display:'Archivo', 'Arial Narrow', Arial, sans-serif;
+  --body:'Atkinson Hyperlegible', Arial, sans-serif;
+  --r-s:6px; --r-m:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+a{color:var(--crimson)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;padding:8px 12px}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:20px;padding:14px clamp(16px,4vw,48px);background:var(--maroon);color:#fff;position:sticky;top:0;z-index:30}
+.top .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.top .brand b{font-family:var(--display);font-weight:800;font-stretch:112%;font-size:22px;letter-spacing:-.01em}
+.top .brand span{font-size:13px;opacity:.8;line-height:1.2;max-width:220px}
+.top nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.top nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;font-size:15px}
+.top nav a[aria-current=page],.top nav a:hover{background:rgba(255,255,255,.14)}
+.search{position:relative}
+.search input{width:min(260px,40vw);border:0;border-radius:999px;padding:9px 14px 9px 36px;font:inherit;font-size:15px;background:rgba(255,255,255,.95)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
+.search ul{position:absolute;right:0;top:calc(100% + 6px);width:min(420px,90vw);max-height:60vh;overflow:auto;margin:0;padding:6px;list-style:none;background:#fff;color:var(--ink);border-radius:var(--r-m);box-shadow:0 18px 50px rgba(43,15,31,.25)}
+.search li button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px}
+.search li button:hover,.search li button:focus{background:#f7eef2}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+
+/* ---------- hero / map ---------- */
+.hero{padding:28px clamp(16px,4vw,48px) 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end}
+.hero h1{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(34px,5.4vw,72px);line-height:.95;letter-spacing:-.02em;margin:0;color:var(--maroon);max-width:14ch}
+.hero p{margin:0;max-width:52ch;color:var(--ink-2)}
+.courses{display:flex;flex-wrap:wrap;gap:6px;padding:16px clamp(16px,4vw,48px) 0}
+.courses .lbl{align-self:center;margin-right:8px;color:var(--ink-2);font-size:15px}
+.courses button{border:1.5px solid var(--rule);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:15px}
+.courses button[aria-pressed=true]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+
+.mapwrap{position:relative;margin:10px 0 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#map{display:block;min-width:1100px;width:100%;height:auto}
+.col-h{font-family:var(--display);font-stretch:112%;font-weight:700;font-size:13px;fill:var(--ink-2)}
+.col-sub{font-size:12px;fill:#9a8590}
+.col-rule{stroke:var(--rule);stroke-width:1;stroke-dasharray:2 5}
+.line{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s, stroke-width .2s}
+.line.any{stroke-dasharray:3 9}
+svg.focus .line{opacity:.12}
+svg.focus .line.on{opacity:1;stroke-width:9}
+.stn rect{fill:#fff;stroke:var(--ink);stroke-width:2.2}
+.stn.ex rect{stroke:#c9b8c1;stroke-dasharray:3 3}
+.stn.ex text{fill:#b3a1aa;text-decoration:line-through}
+.stn.mine rect{fill:var(--peaks);stroke:var(--pink);stroke-width:3.5}
+.stn text{font-size:13px;fill:var(--ink)}
+.stn:hover rect,.stn:focus rect{stroke:var(--pink)}
+.stn,.term,.origin{cursor:pointer;outline:none}
+.stn:focus-visible rect,.term:focus-visible circle,.origin:focus-visible rect{stroke:var(--pink);stroke-width:4}
+.term text{font-family:var(--display);font-stretch:108%;font-weight:700;font-size:15px}
+.term .n{font-family:var(--body);font-weight:400;font-size:12.5px;fill:var(--ink-2)}
+svg.focus .stn:not(.on){opacity:.35}
+svg.focus .term:not(.on){opacity:.3}
+.origin rect{fill:var(--maroon)}
+.origin text{fill:#fff;font-family:var(--display);font-weight:700;font-size:14px}
+.myroute{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:1 7;stroke-linecap:round;pointer-events:none}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.drawing .line:not(.any){stroke-dasharray:var(--len);animation:draw 1.6s cubic-bezier(.6,.1,.2,1) both}
+@media (prefers-reduced-motion:reduce){.drawing .line:not(.any){animation:none;stroke-dasharray:none}}
+.maphint{padding:4px clamp(16px,4vw,48px) 0;color:var(--ink-2);font-size:14px}
+
+/* ---------- route builder ---------- */
+.band{padding:56px clamp(16px,4vw,48px)}
+.band h2{font-family:var(--display);font-weight:800;font-stretch:118%;font-size:clamp(28px,3.6vw,44px);line-height:1;margin:0 0 10px;color:var(--maroon);letter-spacing:-.015em}
+.band > p{max-width:62ch;color:var(--ink-2);margin:0 0 26px}
+.builder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:5px solid var(--maroon);position:relative}
+.slot{padding:16px 18px 18px;border-right:1px solid var(--rule)}
+.slot:last-child{border-right:0}
+.slot label{display:block;font-family:var(--display);font-weight:700;font-stretch:108%;font-size:15px;margin-bottom:8px}
+.slot label small{display:block;font-family:var(--body);font-weight:400;color:var(--ink-2);font-size:13px}
+.slot select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:var(--r-s);background:#fff}
+.slot::before{content:"";position:absolute;top:-10px;width:15px;height:15px;border-radius:50%;background:#fff;border:4px solid var(--maroon);transform:translateX(-4px)}
+.result{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;margin-top:34px}
+.result h3{font-family:var(--display);font-stretch:108%;font-size:20px;margin:0 0 12px}
+.mix{display:flex;height:28px;border-radius:999px;overflow:hidden;background:#f1e6eb}
+.mix span{display:block;height:100%;transition:width .5s ease}
+.mixkey{list-style:none;padding:0;margin:14px 0 0}
+.mixkey li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.mixkey li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.mixkey button{border:0;background:none;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.empty{color:var(--ink-2);font-style:italic}
+
+/* role rows */
+.roles{list-style:none;margin:0;padding:0}
+.roles li{border-bottom:1px solid var(--rule)}
+.roles button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;width:100%;border:0;background:none;padding:12px 4px;text-align:left;cursor:pointer}
+.roles button:hover .t,.roles button:focus .t{color:var(--crimson);text-decoration:underline}
+.roles .t{font-weight:700}
+.roles .m{grid-column:2/4;font-size:14px;color:var(--ink-2)}
+.roles .pay{font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink-2);white-space:nowrap}
+.lvl{font-size:12px;padding:1px 8px;border-radius:999px;background:#f3e9ee;color:var(--maroon);margin-left:6px;white-space:nowrap;font-weight:400}
+
+/* ---------- side panel ---------- */
+.scrim{position:fixed;inset:0;background:rgba(43,15,31,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(620px,100%);background:var(--panel);z-index:41;transform:translateX(102%);visibility:hidden;transition:transform .3s cubic-bezier(.3,.7,.2,1),visibility 0s .3s;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(43,15,31,.2)}
+.panel.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){.panel,.scrim{transition:none}}
+.panel header{padding:22px 26px 18px;color:#fff;position:relative}
+.panel header .kicker{font-size:14px;opacity:.85}
+.panel header h2{font-family:var(--display);font-weight:800;font-stretch:112%;font-size:30px;line-height:1.05;margin:4px 0 0;letter-spacing:-.01em}
+.panel .x{position:absolute;right:14px;top:14px;border:0;background:rgba(255,255,255,.18);color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:20px}
+.panel .back{border:0;background:none;color:#fff;opacity:.85;padding:0;cursor:pointer;font-size:14px;text-decoration:underline;margin-bottom:6px}
+.panel .body{overflow:auto;padding:22px 26px 60px}
+.panel h3{font-family:var(--display);font-stretch:108%;font-size:18px;margin:26px 0 8px}
+.panel h3:first-child{margin-top:0}
+.panel p{margin:0 0 10px}
+.panel ul.plain{margin:0;padding-left:20px}
+.panel ul.plain li{margin:3px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--rule);border-radius:999px;padding:4px 11px;font-size:14px;background:#fff;cursor:pointer}
+.chip:hover{border-color:var(--ink-2)}
+.note{background:#fbf2f6;border-left:4px solid var(--pink);padding:10px 14px;font-size:15px;margin:10px 0}
+.warn{background:#fff6e6;border-left-color:#c77d00}
+
+/* strand route inside panel */
+.stops{list-style:none;margin:6px 0 0;padding:0 0 0 26px;position:relative}
+.stops::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:6px;border-radius:3px;background:var(--c,#672146)}
+.stops li{position:relative;padding:4px 0 14px}
+.stops li::before{content:"";position:absolute;left:-24px;top:7px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+.stops .w{font-size:13px;color:var(--ink-2);display:block}
+.stops .alt{font-size:14px;color:var(--ink-2)}
+
+/* ladder */
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.rung h4{margin:0 0 6px;font-size:13px;color:var(--ink-2);font-weight:400;border-bottom:3px solid var(--c,#672146);padding-bottom:4px}
+.rung button{display:block;width:100%;text-align:left;border:0;background:#f8f2f5;border-radius:8px;padding:7px 9px;margin:0 0 6px;cursor:pointer;font-size:14px;line-height:1.3}
+.rung button:hover,.rung button:focus{background:var(--peaks)}
+
+/* salary bar */
+.paybar{position:relative;height:12px;background:#f1e6eb;border-radius:999px;margin:10px 0 4px}
+.paybar span{position:absolute;top:0;height:100%;border-radius:999px;background:var(--c,#ac145a)}
+.payscale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)}
+.adverts{list-style:none;padding:0;margin:0}
+.adverts li{padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.adverts small{color:var(--ink-2)}
+.sources{font-size:13px;color:var(--ink-2)}
+.sources a{word-break:break-word}
+.video{aspect-ratio:16/9;border-radius:var(--r-s);background:repeating-linear-gradient(135deg,#f6edf1 0 14px,#fbf6f8 14px 28px);display:grid;place-items:center;color:var(--ink-2);font-size:14px;text-align:center;padding:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 16px;background:var(--maroon);color:#fff;cursor:pointer;font-size:15px;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--maroon);border:1.5px solid var(--maroon)}
+
+/* ---------- footer ---------- */
+footer{padding:36px clamp(16px,4vw,48px);background:#f6eef2;color:var(--ink-2);font-size:14px}
+footer p{max-width:80ch;margin:0 0 8px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .builder{grid-template-columns:1fr}
+  .slot{border-right:0;border-bottom:1px solid var(--rule)}
+  .slot::before{display:none}
+  .result{grid-template-columns:1fr}
+  .ladder{grid-template-columns:1fr}
+  .top .brand span{display:none}
+  .top nav{display:none}
+}
+@media print{
+  .top,.mapwrap,.courses,.maphint,.scrim,.panel,footer{display:none}
+}

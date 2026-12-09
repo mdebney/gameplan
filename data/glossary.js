@@ -1,0 +1,28 @@
+/* Plain-English explanations shown when a term is tapped. Keys are matched as whole words. */
+window.GLOSSARY = {
+ 'elective': 'A module you choose yourself. You pick one in Year 2 and two in your final year; everything else on your course is core modules that everyone takes. Electives run subject to student numbers.',
+ 'electives': 'Modules you choose yourself. You pick one in Year 2 and two in your final year; everything else on your course is core modules that everyone takes. Electives run subject to student numbers.',
+ 'career line': 'A family of related careers, such as Performance science & S&C or Sport business, events & media. Each one is a coloured line on the route map.',
+ 'career lines': 'Families of related careers, such as Performance science & S&C or Sport business, events & media. Each one is a coloured line on the route map.',
+ 'core modules': 'The modules everyone on your course takes. Your electives sit alongside them.',
+ 'placement year': 'An optional year in industry (at least 24 weeks) between Year 2 and your final year, leading to an Applied Professional Diploma.',
+ 'sandwich': 'A sandwich placement is an optional year in industry (at least 24 weeks) between Year 2 and your final year, leading to an Applied Professional Diploma.',
+ 'DBS': 'Disclosure and Barring Service check: a UK criminal record check needed for work with children or vulnerable adults. Employers usually arrange it.',
+ 'QTS': 'Qualified Teacher Status: needed to teach in state schools in England. You usually gain it through a PGCE or another teacher training route after your degree.',
+ 'PGCE': 'Postgraduate Certificate in Education: a one-year teacher training course after your degree, usually leading to QTS.',
+ 'HCPC': 'Health and Care Professions Council: the UK regulator for professions such as physiotherapy. You must be registered with it to work in those roles, which usually needs a specific accredited degree.',
+ 'Band 5': 'An NHS pay grade (Agenda for Change). Band 5 is usually where newly qualified health professionals start; higher bands are more senior.',
+ 'Band 6': 'An NHS pay grade (Agenda for Change), a step up from Band 5, usually with more experience or specialist responsibility.',
+ 'Band 4': 'An NHS pay grade (Agenda for Change) often used for assistant and associate practitioner roles.',
+ 'ITMMiF': "Intermediate Trauma Medical Management in Football: The FA's pitch-side trauma and emergency care qualification, required for medical staff in many football clubs and academies. It's separate from the insurance sports therapists get through their professional body.",
+ 'UKSCA': 'UK Strength and Conditioning Association. Its accreditation (ASCC) is the recognised professional standard for strength and conditioning coaches in the UK.',
+ 'CASES': 'Chartered Association of Sport and Exercise Sciences (formerly BASES): the UK professional body for sport and exercise scientists. It accredits practitioners and endorses courses.',
+ 'CIMSPA': 'Chartered Institute for the Management of Sport and Physical Activity: the professional body for the UK sport and physical activity workforce.',
+ 'OTE': 'On-target earnings: your basic salary plus the bonus or commission you would earn by hitting your targets.',
+ 'FTE': 'Full-time equivalent: the salary for working full time. If the job is part time, you are paid a share of it.',
+ 'pro rata': 'In proportion: if the job is part time, you are paid that share of the full-time salary.',
+ 'KTP': 'Knowledge Transfer Partnership: a graduate job run jointly by a company and a university on an innovation project, usually for two to three years.',
+ 'fixed term': 'A contract with an end date, for example to cover a project, a season or someone on leave.',
+ 'Graduate Route': 'A UK visa that lets international students stay and work for a period after their degree. Rules change, so check GOV.UK for the current details.',
+ 'NIL': 'Name, image and likeness: in the USA, college athletes can be paid for sponsorship and endorsements, which has created new jobs arranging these deals.'
+};
