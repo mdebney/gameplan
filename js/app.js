@@ -49,6 +49,7 @@ let course = store.get('course', 'SES'); if(!D.courses[course]) course = 'SES';
 let route = store.get('route', {L5:'', L6S1:'', L6S2:''});
 const excluded = m => D.courses[course].excluded.includes(m);
 const mainStop = (sid, w) => (D.strands[sid].routes[course][w] || [])[0];
+const goodFits = (sid, w) => { const g = window.GOODFIT && window.GOODFIT[sid] && window.GOODFIT[sid][course] && window.GOODFIT[sid][course][w]; return (g && g.length) ? g : (D.strands[sid].routes[course][w] || []).slice(0, 3); };
 
 /* ---------- course picker ---------- */
 function renderCourses(){
@@ -271,8 +272,10 @@ function openStrand(s){
   const rs = S.roles.map(id => ROLE[id]).filter(Boolean);
   let h = `<p>${esc(S.blurb)}</p>`;
   if(s !== 'wider'){
-    h += `<h3>Signature route on ${esc(D.courses[course].name.replace('BSc (Hons) ',''))}</h3><ol class="stops" style="--c:${c}">`;
-    WINDOWS.forEach(([w, a, b]) => { const [main, ...alt] = R[w] || [];
+    h += `<h3>Good-fit electives on ${esc(D.courses[course].name.replace('BSc (Hons) ',''))}</h3><p class="gfnote">Any of these keep you on this line, so choose the one that interests you most. The map draws one example route.</p><ol class="stops" style="--c:${c}">`;
+    WINDOWS.forEach(([w, a, b]) => { const gf = goodFits(s, w);
+      h += `<li><span class="w">${a}, ${b.toLowerCase()}</span>${gf.length ? `<div class="chips">${gf.map(m => `<button class="chip" data-stn="${w}|${esc(m)}">${esc(short(m))}</button>`).join('')}</div>` : '<span class="empty">Any elective</span>'}</li>`; });
+    if(false) WINDOWS.forEach(([w, a, b]) => { const [main, ...alt] = R[w] || [];
       h += `<li><span class="w">${a}, ${b.toLowerCase()}</span>${main ? `<button class="chip" data-stn="${w}|${esc(main)}">${esc(short(main))}</button>` : '<span class="empty">Any elective</span>'}${alt.length ? `<div class="alt">Also good: ${alt.slice(0,2).map(m => esc(short(m))).join(', ')}</div>` : ''}</li>`; });
     h += `<li><span class="w">After graduating</span>${rs.filter(r => r.lvl === 'entry').length} starting-out roles below</li></ol>`;
     // links with other strands
@@ -282,6 +285,11 @@ function openStrand(s){
       links.map(x => `<li>${strandChip(x.o)} shares ${x.shared.map(k => '<b>' + esc(short(k.split('|')[1])) + '</b>').join(' and ')}</li>`).join('') + '</ul>'; }
   } else {
     h += `<div class="note">These routes don't depend on your electives. What matters is fitness, experience, leadership and how you present your degree.</div>`;
+  }
+  const BY = window.BEYOND && window.BEYOND[s];
+  if(BY && BY.length){
+    const L = [['course','On your course'],['hallam','Elsewhere at Hallam'],['outside','Outside the University']];
+    h += `<h3>Beyond your modules</h3><p class="gfnote">Ways to build towards this pathway alongside your electives. Check details and costs with the provider.</p>` + L.map(([k, t]) => { const it = BY.filter(x => x.layer === k); return it.length ? `<h4 class="bylayer">${t}</h4><ul class="plain by">${it.map(x => `<li><b>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</b> ${esc(x.text)}</li>`).join('')}</ul>` : ''; }).join('');
   }
   // ladder
   const cols = [['entry','Starting out'],['early-career','Building experience'],['senior','Leading']];
@@ -307,12 +315,12 @@ function moduleInfo(m){
 }
 function openStation(m, w){
   const lvl = WINDOWS.find(x => x[0] === w), ex = excluded(m);
-  const onLines = ORDER.filter(s => (D.strands[s].routes[course][w] || [])[0] === m);
+  const onLines = ORDER.filter(s => goodFits(s, w).includes(m));
   const alsoLines = ORDER.filter(s => !onLines.includes(s) && (D.strands[s].routes[course][w] || []).includes(m));
   const roles = D.roles.map(r => ({r, e: r.els.find(e => e.m === m)})).filter(x => x.e).sort((a,b) => b.e.s - a.e.s || a.r.t.localeCompare(b.r.t));
   let h = ex ? `<div class="note"><b>You're covered.</b> This topic is already part of the core modules on ${esc(D.courses[course].name)}, so you don't need to choose it as an elective.</div>` : '';
   h += moduleInfo(m);
-  if(onLines.length) h += `<h3>Main stop on these career pathways</h3><div class="chips">${onLines.map(strandChip).join('')}</div>`;
+  if(onLines.length) h += `<h3>A good fit for these career pathways</h3><div class="chips">${onLines.map(strandChip).join('')}</div>`;
   if(alsoLines.length) h += `<h3>Also useful for</h3><div class="chips">${alsoLines.map(strandChip).join('')}</div>`;
   if(roles.length){ h += `<h3>Careers this module supports (${roles.length})</h3><ul class="roles">` + roles.slice(0, 14).map(({r, e}) => roleRow(r, (e.s === 2 ? '<b>Strong link.</b> ' : '') + esc(e.why))).join('') + '</ul>'; }
   if(!ex && !/Study Abroad/.test(m)) h += `<p style="margin-top:20px"><button class="btn" data-add="${w}|${esc(m)}">${route[w] === m ? 'In your route' : 'Add to my route'}</button></p>`;
