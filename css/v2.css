@@ -651,3 +651,6 @@ body.heroB .stats{margin-top:6px}
 .dd p{margin:8px 0 2px}.dd summary:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 .keyb{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5;opacity:.85;white-space:nowrap}
 .keynote{font-size:14px}
+.fmore{margin:10px 0 0}.fmore summary{cursor:pointer;font-weight:700;text-decoration:underline}.fmore .seg{margin-top:8px}.fhint{font-size:14px;max-width:70ch;margin:8px 0 0;opacity:.9}
+.jtags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.jtag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#f1e7ec;color:#4a1c33}.jtag.p{background:#e7eef4;color:#1f3b52}
+.fmore summary,.fmore .fhint,.fmore .flabel{color:#fff}.fmore .flabel{font-weight:700;margin:14px 0 0;font-size:14px}
