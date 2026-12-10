@@ -31,32 +31,35 @@ function drawMap(boxSel, view, set, noteSel, mini){
   if(view === 'local'){ const [x0, y0] = proj(p, LOCAL_BOX.lat1, LOCAL_BOX.lon0), [x1, y1] = proj(p, LOCAL_BOX.lat0, LOCAL_BOX.lon1); vb = [x0, y0, x1 - x0, y1 - y0]; }
   const zoom = p.w / vb[2], svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', vb.map(v => v.toFixed(1)).join(' ')); svg.setAttribute('role', 'img'); svg.setAttribute('class', 'v-' + view);
-  const inBox = j => { if(!j.g) return false; if(view === 'world') return true; if(j.r === 'world') return false; if(view !== 'local') return true; const [x, y] = proj(p, j.g[0], j.g[1]); return x >= vb[0] && x <= vb[0] + vb[2] && y >= vb[1] && y <= vb[1] + vb[3]; };
-  const inView = set.filter(inBox);
+  const inBoxPt = (j, g) => { if(view === 'world') return true; if(j.r === 'world') return false; if(view !== 'local') return true; const [x, y] = proj(p, g[0], g[1]); return x >= vb[0] && x <= vb[0] + vb[2] && y >= vb[1] && y <= vb[1] + vb[3]; };
+  const pts = []; set.forEach(j => (j.gs || (j.g ? [j.g] : [])).forEach(g => { if(inBoxPt(j, g)) pts.push({j, g}); }));
+  const inView = [...new Set(pts.map(q => q.j))];
   svg.setAttribute('aria-label', `Map showing ${inView.length} jobs`);
   let h = view === 'world' ? `<path class="land" d="${M.world}"/>` : M.uk.map(c => `<path class="land${c.id === '372' ? ' ie' : ''}" d="${c.d}" style="stroke-width:${(0.7/zoom).toFixed(2)}"/>`).join('');
   const cell = (view === 'world' ? 9 : 7) / zoom;
   const cl = {};
-  inView.forEach(j => { const [x, y] = proj(p, j.g[0], j.g[1]); const key = Math.round(x/cell) + ',' + Math.round(y/cell); (cl[key] = cl[key] || {x, y, jobs:[]}).jobs.push(j); });
+  pts.forEach(({j, g}) => { const [x, y] = proj(p, g[0], g[1]); const key = Math.round(x/cell) + ',' + Math.round(y/cell); const c = (cl[key] = cl[key] || {x, y, jobs:[]}); if(!c.jobs.includes(j)) c.jobs.push(j); });
   const groups = Object.values(cl).sort((a, b) => b.jobs.length - a.jobs.length);
   const [sx, sy] = proj(p, 53.38, -1.47);
   if(view === 'local') LOCAL_TOWNS.forEach(([n, la, lo]) => { const [x, y] = proj(p, la, lo); h += `<text class="town" x="${x}" y="${y - 9/zoom}" style="font-size:${(11/zoom).toFixed(2)}px">${n}</text>`; });
   h += `<g class="home"><circle class="ring" cx="${sx}" cy="${sy}" r="${6/zoom}" style="stroke-width:${2/zoom}"/><circle class="ring r2" cx="${sx}" cy="${sy}" r="${6/zoom}" style="stroke-width:${2/zoom}"/></g>`;
+  let nums = '';
   groups.forEach((g, i) => {
     const counts = {}; g.jobs.forEach(j => counts[j.s] = (counts[j.s] || 0) + 1);
     const main = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
     const r = Math.min(view === 'world' ? 13 : 16, (view === 'world' ? 3 : 3.4) + Math.sqrt(g.jobs.length) * 2.2) / zoom * (view === 'local' ? 1.1 : 1);
     const place = (g.jobs[0].l || '').split(/[,(]/)[0];
     h += `<circle class="jdot" data-i="${i}" cx="${g.x.toFixed(2)}" cy="${g.y.toFixed(2)}" r="${r.toFixed(2)}" fill="${COLOURS[main]}" style="stroke-width:${(1.5/zoom).toFixed(2)}"${mini ? '' : ` tabindex="0" role="button" aria-label="${g.jobs.length} job${g.jobs.length > 1 ? 's' : ''} near ${esc(place)}"`}><title>${esc(place)}: ${g.jobs.length}</title></circle>`;
-    if(view === 'local' && g.jobs.length > 1) h += `<text class="dn" x="${g.x}" y="${g.y + 4/zoom}" style="font-size:${(11/zoom).toFixed(2)}px">${g.jobs.length}</text>`;
+    if(g.jobs.length > 1 && r * zoom >= 7) nums += `<text class="dn" x="${g.x}" y="${g.y + 3.5/zoom}" style="font-size:${(10/zoom).toFixed(2)}px" aria-hidden="true">${g.jobs.length}</text>`;
   });
   if(!mini) h += `<g class="homelbl"><circle cx="${sx}" cy="${sy}" r="${5/zoom}" style="stroke-width:${2/zoom}"/><text x="${sx + 10/zoom}" y="${sy + 4/zoom}" style="font-size:${(13/zoom).toFixed(2)}px;stroke-width:${4/zoom}px">Sheffield Hallam</text></g>`;
+  h += nums;
   svg.innerHTML = h; box.innerHTML = ''; box.appendChild(svg);
   if(mini) return;
   const open = g => g.jobs.length === 1 ? openJob(g.jobs[0]) : openPlace(g.jobs);
   svg.querySelectorAll('.jdot').forEach(c => { const g = groups[+c.dataset.i]; c.onclick = () => open(g); c.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(g); } }; });
-  const noGeo = set.filter(j => !j.g).length;
-  if($(noteSel || '#jmapnote')) $(noteSel || '#jmapnote').textContent = `${inView.length} roles on this map.` + (noGeo ? ` ${noGeo} more are remote, nationwide or based in more than one place.` : '') + (view === 'local' ? ' Larger dots mean more roles; the number shows how many.' : '');
+  const noGeo = set.filter(j => !j.g && !j.gs).length;
+  if($(noteSel || '#jmapnote')) $(noteSel || '#jmapnote').textContent = `${inView.length} roles on this map.` + (noGeo ? ` ${noGeo} more are remote or nationwide, so they have no single place on the map.` : '') + ' Larger dots mean more roles; numbers show how many. Roles based at more than one site appear at each one.';
 }
 function openPlace(jobs){
   const place = (jobs[0].l || '').split(/[,(]/)[0];
@@ -387,7 +390,7 @@ function renderGuide(){
     const MI = window.MODULES.m[m] || {}; const careers = D.roles.filter(r => r.els.some(e => e.m === m)).length;
     const lines = ORDER.filter(s => (D.strands[s].routes[st.course][w] || [])[0] === m);
     const off = ex.includes(m);
-    return `<details class="egm${off ? ' off' : ''}"><summary><span class="egt">${esc(short(m))}</span><span class="egdots">${lines.map(s => `<i style="background:${COLOURS[s]}" title="${esc(D.strands[s].name)}"></i>`).join('')}</span>${off ? '<span class="egoff">Not on your course</span>' : ''}</summary>
+    return `<details class="egm${off ? ' off' : ''}"><summary><span class="egt">${esc(short(m))}</span><span class="egdots">${lines.map(s => `<i style="background:${COLOURS[s]}" title="${esc(D.strands[s].name)}"></i>`).join('')}</span>${off ? '<span class="egoff">Already in your course</span>' : ''}</summary>
       <div class="egbody"><p>${esc(MI.aim || '')}</p>${MI.t && MI.t.length ? `<p class="egtopics">${MI.t.map(esc).join(' · ')}</p>` : ''}<p class="mfacts"><span>${MI.cr || 20} credits</span><span>${esc(MI.a || '')}</span><span>Supports ${careers} careers</span></p>
       <p><button class="btn small" data-egm="${w}|${esc(m)}">Full details, skills and careers</button></p></div></details>`; }).join('')}</div>`).join('');
   box.querySelectorAll('[data-egm]').forEach(b => b.onclick = () => { const [w, m] = b.dataset.egm.split('|'); window.YR.openStation(m, w); });
@@ -399,9 +402,9 @@ function renderGuide(){
 function renderTeasers(){
   if(!$('#tzMap')) return;
   drawMap('#tzMap', 'uk', J, null, true);
-  const s = window.YR2.quizTops()[0] || 'perf', d = payData(s).filter(x => x.n >= 3 && x.lo);
-  const top = Math.max(60000, ...d.map(x => x.hi));
-  $('#tzPay').innerHTML = `<span class="mini-ladder" style="--c:${COLOURS[s]}">${d.map(x => `<span class="ml" style="--h:${Math.max(14, x.hi / top * 100)}%"><em>${k(x.hi)}</em><small>${esc(x.label.split(' ')[0])}</small></span>`).join('')}</span>`;
+  const s = window.YR2.quizTops()[0] || 'perf', d = payData(s), ok = x => x.n >= 3 && x.lo;
+  const top = Math.max(60000, ...d.filter(ok).map(x => x.hi));
+  $('#tzPay').innerHTML = `<span class="mini-ladder" style="--c:${COLOURS[s]}">${d.map(x => ok(x) ? `<span class="ml" style="--h:${Math.max(14, x.hi / top * 100)}%"><em>${k(x.hi)}</em><small>${esc(x.label.split(' ')[0])}</small></span>` : `<span class="ml tbc" style="--h:14%"><em>More soon</em><small>${esc(x.label.split(' ')[0])}</small></span>`).join('')}</span>`;
   $('#tzPayCap').textContent = `${D.strands[s].name}: pay from starting out to the top jobs`;
   const latest = J.filter(j => j.f).sort((a, b) => b.f < a.f ? -1 : 1);
   const pick = [...latest.filter(j => j.r === 'local'), ...latest.filter(j => j.r !== 'local')].slice(0, 3);

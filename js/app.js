@@ -164,7 +164,7 @@ function renderMap(animate){
   Object.values(st).forEach(stn => {
     const k = stn.thru.length, h = Math.max(0, k-1)*LG + 14, ex = excluded(stn.m), mine = route[stn.w] === stn.m;
     const g = el('g', {class:'stn' + (ex ? ' ex' : '') + (mine ? ' mine' : ''), tabindex:0, role:'button', 'data-k':stn.w+'|'+stn.m,
-      'aria-label': short(stn.m) + (ex ? ', not available on your course' : '') + (k ? `, on ${k} career pathway${k>1?'s':''}` : '')}, gStn);
+      'aria-label': short(stn.m) + (ex ? ', already covered in your core modules' : '') + (k ? `, on ${k} career pathway${k>1?'s':''}` : '')}, gStn);
     el('rect', {x:stn.x-14, y:stn.y-h/2, width:28, height:h, rx:7}, g);
     const lines_ = wrap(short(stn.m), 24);
     lines_.forEach((ln, i) => { const t = el('text', {x:stn.x, y:stn.y - h/2 - 8 - (lines_.length-1-i)*15, 'text-anchor':'middle', 'paint-order':'stroke', stroke:'#fdfbfc', 'stroke-width':5, 'stroke-linejoin':'round'}, g); t.textContent = ln; });
@@ -264,7 +264,7 @@ $('#pclose').onclick = closePanel; $('#scrim').onclick = closePanel;
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closePanel(); });
 
 const strandChip = s => `<button class="chip" data-strand="${s}"><span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].name)}</button>`;
-const stnChip = (w, m) => `<button class="chip" data-stn="${w}|${esc(m)}">${esc(short(m))}${excluded(m) ? ' (not on your course)' : ''}</button>`;
+const stnChip = (w, m) => `<button class="chip" data-stn="${w}|${esc(m)}">${esc(short(m))}${excluded(m) ? ' (already in your course)' : ''}</button>`;
 
 function openStrand(s){
   const S = D.strands[s], c = COLOURS[s], R = S.routes[course] || {};
@@ -310,7 +310,7 @@ function openStation(m, w){
   const onLines = ORDER.filter(s => (D.strands[s].routes[course][w] || [])[0] === m);
   const alsoLines = ORDER.filter(s => !onLines.includes(s) && (D.strands[s].routes[course][w] || []).includes(m));
   const roles = D.roles.map(r => ({r, e: r.els.find(e => e.m === m)})).filter(x => x.e).sort((a,b) => b.e.s - a.e.s || a.r.t.localeCompare(b.r.t));
-  let h = ex ? `<div class="note warn">This elective isn't available on ${esc(D.courses[course].name)}.</div>` : '';
+  let h = ex ? `<div class="note"><b>You're covered.</b> This topic is already part of the core modules on ${esc(D.courses[course].name)}, so you don't need to choose it as an elective.</div>` : '';
   h += moduleInfo(m);
   if(onLines.length) h += `<h3>Main stop on these career pathways</h3><div class="chips">${onLines.map(strandChip).join('')}</div>`;
   if(alsoLines.length) h += `<h3>Also useful for</h3><div class="chips">${alsoLines.map(strandChip).join('')}</div>`;
@@ -384,7 +384,7 @@ function renderSlots(){
   WINDOWS.forEach(([w, a, b], i) => {
     const d = document.createElement('div'); d.className = 'slot'; d.style.setProperty('left', '');
     const id = 'sel-' + w;
-    d.innerHTML = `<label for="${id}">Stop ${i+1}: ${a}<small>${b}</small></label><select id="${id}"><option value="">Choose an elective</option>${D.electives[w].filter(m => !/Study Abroad/.test(m)).map(m => `<option value="${esc(m)}" ${excluded(m) ? 'disabled' : ''} ${route[w] === m ? 'selected' : ''}>${esc(short(m))}${excluded(m) ? ' (not on your course)' : ''}</option>`).join('')}</select>`;
+    d.innerHTML = `<label for="${id}">Stop ${i+1}: ${a}<small>${b}</small></label><select id="${id}"><option value="">Choose an elective</option>${D.electives[w].filter(m => !/Study Abroad/.test(m)).map(m => `<option value="${esc(m)}" ${excluded(m) ? 'disabled' : ''} ${route[w] === m ? 'selected' : ''}>${esc(short(m))}${excluded(m) ? ' (already in your course)' : ''}</option>`).join('')}</select>`;
     d.querySelector('select').onchange = e => { route[w] = e.target.value; store.set('route', route); renderResults(); renderMap(false); };
     box.appendChild(d);
   });

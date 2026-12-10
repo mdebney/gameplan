@@ -15,6 +15,20 @@ from skills import tag as skill_tag
 def geo(l, d):
     l = (l or '').lower(); hits = sorted((l.find(k), -len(k), k) for k in d if re.search(r'(?<![a-z])' + re.escape(k) + r'(?![a-z])', l))
     return list(d[hits[0][2]]) if hits else None
+COUNTRIES = {'australia','canada','denmark','france','germany','india','ireland','italy','japan','netherlands','new zealand','norway','qatar','saudi','spain','sweden','switzerland','uae','united states','usa'}
+def geo_all(l, d):
+    # Every distinct place named in the location, for roles based at more than one site.
+    # Ignores country names and places within about 30 km of one already kept (e.g. Wembley and London).
+    import math
+    l = (l or '').lower()
+    keys = [k for k in sorted(d, key=lambda k: l.find(k)) if re.search(r'(?<![a-z])' + re.escape(k) + r'(?![a-z])', l)]
+    if any(k not in COUNTRIES for k in keys): keys = [k for k in keys if k not in COUNTRIES]
+    km = lambda a, b: 111 * math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(math.radians(a[0])))
+    pts = []
+    for k in keys:
+        c = list(d[k])
+        if all(km(c, q) > 30 for q in pts): pts.append(c)
+    return pts if len(pts) > 1 else None
 out = []; seen = set()
 for a in j['adverts']:
     key = (re.sub(r'\W+', '', (a.get('title') or '').lower()), re.sub(r'\W+', '', (a.get('employer') or '').lower())[:8])
@@ -32,7 +46,7 @@ for a in j['adverts']:
         'p': a.get('salary') or '', 'c': a.get('closes') or '', 'f': a.get('found') or '',
         'u': a.get('url') or '', 'pw': a.get('pathway') or '', 'sum': summ,
         'n': a.get('progressionNote') or '', 'rq': a.get('requirements') or None, 'de': a.get('desirable') or None,
-        'du': a.get('duties') or None, 'qu': a.get('qualifications') or None, 'qa': a.get('qualities') or None, 'co': a.get('contract') or '', 'sk': skill_tag(a), 'so': a.get('source') or '', 'g': geo(loc, PW if region == 'world' else ({k: v for k, v in PUK.items() if k in ('sheffield','rotherham','barnsley','doncaster','conisbrough')} if region == 'local' else PUK))}.items() if v not in ('', None, [])})
+        'du': a.get('duties') or None, 'qu': a.get('qualifications') or None, 'qa': a.get('qualities') or None, 'co': a.get('contract') or '', 'sk': skill_tag(a), 'so': a.get('source') or '', 'g': geo(loc, PW if region == 'world' else ({k: v for k, v in PUK.items() if k in ('sheffield','rotherham','barnsley','doncaster','conisbrough')} if region == 'local' else PUK)), 'gs': geo_all(loc, PW if region == 'world' else PUK)}.items() if v not in ('', None, [])})
 open(os.path.join(ROOT, 'data/jobs.js'), 'w').write('window.JOBS_DATA=' + json.dumps({'updated': j.get('updated'), 'jobs': out}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 from collections import Counter
 print(len(out), Counter(o['r'] for o in out), Counter(o['s'] for o in out))
