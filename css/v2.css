@@ -26,9 +26,9 @@
 .board-head{display:flex;gap:12px;padding:10px 4px 6px;font-size:12px;color:rgba(255,255,255,.5)}
 .board-head span{flex:none}.board-head span:first-child{width:62px}
 .board-rows{list-style:none;margin:0;padding:0}
-.board-rows li{display:flex;align-items:center;gap:12px;padding:5px 4px;border-radius:6px;cursor:pointer;outline:none}
-.board-rows li:hover,.board-rows li:focus-visible{background:rgba(255,255,255,.06)}
-.board-rows li:focus-visible{box-shadow:0 0 0 2px var(--pink)}
+.board-rows > div{display:flex;align-items:center;gap:12px;padding:5px 4px;border-radius:6px;cursor:pointer;outline:none}
+.board-rows > div:hover,.board-rows > div:focus-visible{background:rgba(255,255,255,.06)}
+.board-rows > div:focus-visible{box-shadow:0 0 0 2px var(--pink)}
 .b-line{flex:none;width:62px;height:26px;border-radius:4px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-stretch:100%;font-size:12px;letter-spacing:.02em}
 .b-dest,.b-emp,.b-where{display:flex;gap:2px;white-space:nowrap;flex:none}
 .b-emp i,.b-where i{color:rgba(253,241,228,.72)}
@@ -131,7 +131,7 @@ svg.focus .train.on{opacity:1}
 @media (max-width:760px){
   .board{padding:12px 10px 10px;margin:0 -6px}
   .board-head{display:none}
-  .board-rows li{flex-wrap:wrap;gap:4px 8px;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .board-rows > div{flex-wrap:wrap;gap:4px 8px;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.07)}
   .b-line{width:52px;height:22px;font-size:11px}
   .b-emp{flex-basis:100%;padding-left:60px}
   .board-rows i{font-size:12.5px;width:.84em}
@@ -544,7 +544,7 @@ body.screen .draftbar{display:none}
 .egm summary:hover .egt{color:var(--crimson)}
 .egdots{display:inline-flex;gap:3px}.egdots i{width:9px;height:9px;border-radius:50%}
 .egoff{font-size:12px;font-weight:400;color:#8a7480}
-.egm.off .egt{color:#9a8590}
+.egm.off .egt{color:#6f5a66}
 .egbody{padding:0 2px 14px;font-size:15px}
 .egbody p{margin:0 0 8px}
 .egtopics{color:var(--ink-2);font-size:14px}
@@ -639,3 +639,10 @@ body.heroB .stats{margin-top:6px}
 
 .gonote{font-size:14px;color:var(--ink-2);max-width:72ch;margin:18px 0 0}
 .ml.tbc{opacity:.45}.ml.tbc em{font-size:11px;font-weight:600}
+.ml.tbc{opacity:1;background:#5a3a4c}.ml.tbc em{color:#fff}
+.disclaim a{color:var(--amber)}
+.tkt:not([style*="2b0f1f"]) .stub{background:color-mix(in srgb,var(--c) 84%,#000)}
+.whyl li.todo{opacity:1}.whyl li.todo b,.whyl li.todo span{color:#5e4b57}
+.egoff{color:#6f5a66}
+.btn.big:not(.ghost-light):not(.ghost),.xhero .btn.big:not(.ghost-light){background:#d4166f}
+@media print{.rline,.rlinesec,.upnext,.draftbar,.pp-rate-guide{display:none!important}.pp-book{display:block}.pp-book>*{break-inside:avoid}}

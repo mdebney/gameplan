@@ -101,7 +101,7 @@ const pool = (() => {
 })();
 function widths(){
   const ol = $('#boardRows'); const probe = document.createElement('i'); probe.textContent = 'M';
-  const li = document.createElement('li'); li.style.visibility = 'hidden'; li.appendChild(probe); ol.appendChild(li);
+  const li = document.createElement('div'); li.style.visibility = 'hidden'; li.appendChild(probe); ol.appendChild(li);
   const cw = probe.getBoundingClientRect().width + 2; const avail = ol.clientWidth - 8; li.remove();
   if(innerWidth <= 760){ const n = Math.max(12, Math.floor((avail - 60) / cw)); return {d:n, e:n, w:0, cw}; }
   const rest = avail - 62 - 36; const tot = Math.floor(rest / cw);
@@ -139,7 +139,7 @@ function buildBoard(){
   rowJobs = [];
   for(let i = 0; i < n; i++){
     const j = pool[next++ % pool.length]; rowJobs.push(j);
-    const li = document.createElement('li'); li.tabIndex = 0; li.setAttribute('role', 'button'); li.innerHTML = rowHTML();
+    const li = document.createElement('div'); li.tabIndex = 0; li.setAttribute('role', 'button'); li.innerHTML = rowHTML();
     li.onclick = () => openJob(rowJobs[i]); li.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openJob(rowJobs[i]); } };
     ol.appendChild(li); setRow(li, j, 200 + i*160);
   }

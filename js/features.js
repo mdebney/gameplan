@@ -316,7 +316,7 @@ async function drawCard(){
   xs.forEach((x, i) => { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2b0f1f'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, ry, 22, 0, 7); ctx.fill(); ctx.stroke();
     ctx.textAlign = i === 0 ? 'left' : i === 3 ? 'right' : 'center'; const tx = i === 0 ? x - 22 : i === 3 ? x + 22 : x;
     ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = F(600, 24); ctx.fillText(labels[i][0], tx, ry + 66);
-    ctx.fillStyle = '#fff'; ctx.font = F(700, 28); wrapText(ctx, labels[i][1], 210).slice(0, 3).forEach((ln, k) => ctx.fillText(ln, tx, ry + 104 + k*34)); });
+    ctx.fillStyle = '#fff'; ctx.font = F(700, 28); let ls = wrapText(ctx, labels[i][1], 210), lh = 34; if(ls.length > 3){ ctx.font = F(700, 23); ls = wrapText(ctx, labels[i][1], 210); lh = 28; } if(ls.length > 4){ ls = ls.slice(0, 4); ls[3] = ls[3].replace(/\s*\S*$/, '') + '…'; } ls.forEach((ln, k) => ctx.fillText(ln, tx, ry + 104 + k*lh)); });
   ctx.textAlign = 'left';
   // destination ticket
   if(dest){ const ty = 1010; ctx.fillStyle = '#fdf1e4'; ctx.beginPath(); ctx.roundRect(80, ty, W - 160, 200, 22); ctx.fill();
