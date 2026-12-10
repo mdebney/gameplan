@@ -83,7 +83,7 @@ function openJob(j){
   if(j.n) h += `<h3>How this fits a career</h3><p>${esc(j.n)}</p>`;
   if(j.pw) h += `<h3>Pathway</h3><p>${esc(j.pw)}</p>`;
   h += `<p style="margin-top:18px"><button class="chip" data-strand="${j.s}"><span class="dot" style="background:${c}"></span>${esc(D.strands[j.s].name)}</button></p>`;
-  h += `<p class="recnote">${open ? 'Live advert. ' : 'This advert has closed. '}This summary was recorded from the advert${j.so ? ' on ' + esc(j.so) : ''} in ${esc(fmtDate((j.f || today).slice(0, 7)))}, so it stays useful after the advert is taken down. Details are paraphrased; always check the employer's own advert before applying.</p>`;
+  h += `<p class="recnote">${open ? 'Live advert. ' : 'This advert has closed. '}This summary was recorded from the advert${j.so ? ' on ' + esc(j.so) : ''} in ${esc(fmtDate((j.f || today).slice(0, 7)))}, so it stays useful after the advert is taken down. Details are paraphrased; always check the employer's own advert before applying. Sheffield Hallam University does not check, recommend or endorse this opportunity.</p>`;
   if(open && j.u) h += `<p><a class="btn ghost" href="${esc(j.u)}" target="_blank" rel="noopener">Go to the live advert</a></p>`;
   panel(c, `${REGION[j.r]} · ${j.ty === 'job' ? 'Job' : j.ty.replace('-', ' ')}`, j.t, h);
 }
