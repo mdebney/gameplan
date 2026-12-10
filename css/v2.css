@@ -605,7 +605,7 @@ body.screen .draftbar{display:none}
 
 /* ===== hero B preview: headline row, full-width board ===== */
 .top .brand b{white-space:nowrap}
-@media (max-width:1280px) and (min-width:861px){.top nav a{padding:8px 8px;font-size:14px}.search input{width:150px}}
+@media (max-width:1440px) and (min-width:861px){.top nav a{padding:8px 8px;font-size:14px}.search input{width:150px}}
 body.heroB .xhero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end;gap:20px 56px}
 body.heroB .xhero h1{max-width:none;font-size:clamp(40px,5.4vw,84px);margin:0}
 body.heroB .xhero-copy{display:contents}

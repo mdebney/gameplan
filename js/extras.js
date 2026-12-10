@@ -36,7 +36,9 @@ function myRatings(){ try{ const p = JSON.parse(localStorage.getItem('gameplan.p
 function modsFor(sk){ const st = window.YR.state(); const ex = window.YR.D.courses[st.course].excluded; return (SKILL_MOD[sk] || []).filter(m => !ex.includes(m)); }
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtDate = d => { const [y, m, dd] = d.split('-'); return dd ? `${+dd} ${MONTHS[+m-1]} ${y}` : (m ? `${MONTHS[+m-1]} ${y}` : y); };
-const isOpen = j => !j.c || j.c >= today;
+// With a closing date: open until then. Without one: treat as open for 30 days after it was found, so links never linger.
+const daysAgo = d => (Date.parse(today) - Date.parse(d)) / 864e5;
+const isOpen = j => j.c ? j.c >= today : (!!j.f && daysAgo(j.f) <= 30);
 const latest = J.reduce((m, j) => j.f && j.f > m ? j.f : m, '');
 const weekAgo = latest ? new Date(new Date(latest).getTime() - 6*864e5).toISOString().slice(0, 10) : '';
 const isNew = j => j.f && j.f >= weekAgo;
@@ -262,7 +264,7 @@ function renderTickets(){
   const box = $('#tickets');
   const where = F.region === 'all' ? 'everywhere' : F.region === 'local' ? 'in Sheffield and South Yorkshire' : F.region === 'uk' ? 'across the UK' : 'outside the UK';
   $('#jcount').textContent = current.length ? `${current.length} ${current.length === 1 ? 'role' : 'roles'} ${where}${F.line ? ' on the ' + D.strands[F.line].name + ' line' : ''}. Open adverts first.` : '';
-  if(!current.length){ box.innerHTML = `<p class="jempty">Nothing here yet. The weekly search adds new roles every Monday. Try <button class="linkbtn" id="jall">everywhere</button> instead.</p>`; $('#jall').onclick = () => { F.region = 'all'; renderFilters(); renderTickets(); }; $('#jmore').hidden = true; return; }
+  if(!current.length){ box.innerHTML = `<p class="jempty">Nothing here yet. New roles are added twice a week. Try <button class="linkbtn" id="jall">everywhere</button> instead.</p>`; $('#jall').onclick = () => { F.region = 'all'; renderFilters(); renderTickets(); }; $('#jmore').hidden = true; return; }
   box.innerHTML = current.slice(0, shown).map(ticket).join('');
   box.querySelectorAll('.tkt').forEach(b => b.onclick = () => openJob(current[+b.dataset.j]));
   if(window.YR3 && window.YR3.mapDots) window.YR3.mapDots(current);
