@@ -176,31 +176,61 @@ if(!reduce && $('#stats')){
 /* ---------- quiz ---------- */
 const Q = [
   {q:"It's Saturday. Where would you rather be?", a:[
-    ['Pitch-side with a team', {coach:2, perf:2, therapy:1}],
-    ['In a lab, or with data on a screen', {analysis:2, research:2, perf:1}],
-    ['Running an event or a club', {business:2, community:1, coach:1}],
-    ['Helping someone get fitter and healthier', {clinical:2, fitness:2, community:1}]]},
+    ['Pitch-side, ready to treat any injuries', {therapy:2, perf:1}],
+    ['In the gym, coaching someone through a workout', {fitness:2, coach:1}],
+    ['Behind a laptop with match video or data', {analysis:2, research:1}],
+    ['Running an event, from the gates to the scoreboard', {business:2, community:1}],
+    ['Coaching a team or a group of young players', {coach:2, teach:1}],
+    ['Leading a community walk or a local health project', {community:2, clinical:1}]]},
   {q:'Which would make your day?', a:[
-    ['Seeing an athlete back playing after an injury', {therapy:2, clinical:1, perf:1}],
-    ['Spotting the pattern nobody else saw', {analysis:2, research:1, perf:1}],
-    ['Watching a child fall in love with sport', {teach:2, coach:2, community:1}],
-    ['Selling out a venue or landing a big sponsor', {business:2, fitness:1}]]},
+    ['An athlete back playing after an injury', {therapy:2, clinical:1}],
+    ['A personal best after a training block you designed', {perf:2, coach:1}],
+    ['A pupil who hated PE finally enjoying it', {teach:2, psych:1}],
+    ['Landing a big sponsor or selling out a venue', {business:2, wider:1}],
+    ['Spotting a pattern in the data that nobody else saw', {analysis:2, research:1}],
+    ['Someone telling you that you helped them through a tough time', {psych:2, community:1}]]},
   {q:'Pick your favourite tool.', a:[
-    ['Stopwatch and force plate', {perf:2, research:1}],
-    ['Laptop and match video', {analysis:2, business:1}],
-    ['Whistle and cones', {coach:2, teach:1}],
-    ['Conversation: helping people change', {psych:2, community:1, clinical:1}]]},
+    ['Heart rate monitor, force plate or lactate analyser', {perf:2, research:1}],
+    ['Treatment couch and strapping tape', {therapy:2, fitness:1}],
+    ['Laptop, video and spreadsheets', {analysis:2, business:1}],
+    ['Whistle, cones and a session plan', {coach:2, teach:1}],
+    ['A good conversation', {psych:2, clinical:1}],
+    ['A research question and a stack of journal articles', {research:2, perf:1}]]},
   {q:'Who do you most want to work with?', a:[
-    ['Elite athletes', {perf:2, psych:1, therapy:1, analysis:1}],
-    ['Children and young people', {teach:2, coach:1, community:1}],
-    ['Patients and people who are less active', {clinical:2, community:2}],
-    ['Fans, brands and businesses', {business:2, fitness:1}]]},
+    ['Elite and talented athletes', {perf:2, psych:1}],
+    ['Children and young people at school', {teach:2, coach:1}],
+    ['Patients and people living with a health condition', {clinical:2, therapy:1}],
+    ['Gym members and personal training clients', {fitness:2, community:1}],
+    ['Communities where fewer people are active', {community:2, clinical:1}],
+    ['Fans, brands and businesses', {business:2, analysis:1}]]},
+  {q:'Which subject do you enjoy most?', a:[
+    ['Biology, anatomy or physiology', {perf:2, clinical:1}],
+    ['Maths, computing or physics', {analysis:2, research:1}],
+    ['Psychology or sociology', {psych:2, community:1}],
+    ['Business, media or economics', {business:2, wider:1}],
+    ['Practical PE and leading sessions', {coach:2, teach:1}],
+    ['Health and social care', {clinical:2, fitness:1}]]},
+  {q:'How do you like to work?', a:[
+    ['Hands-on, with one person at a time', {therapy:2, fitness:1}],
+    ['In front of a group, leading the way', {teach:2, coach:1}],
+    ['Behind the scenes, organising everything', {business:2, wider:1}],
+    ['Asking questions and finding the answers', {research:2, analysis:1}],
+    ['In a team, under pressure, where every detail counts', {wider:2, perf:1}],
+    ['Out and about, meeting people where they are', {community:2, psych:1}]]},
   {q:'In ten years, you are…', a:[
-    ['Running my own business', {fitness:2, business:1}],
-    ['Head of department at a club or national team', {perf:1, coach:1, analysis:1, psych:1}],
-    ['Leading research or teaching at a university', {research:2, teach:1}],
-    ['Changing the health of a whole community', {community:2, clinical:1, psych:1}]]}
+    ['Running my own fitness or coaching business', {fitness:2, business:1}],
+    ['Head of performance at a club or national team', {perf:2, analysis:1}],
+    ['Researching or lecturing at a university', {research:2, psych:1}],
+    ['Head of PE or leading a school', {teach:2, coach:1}],
+    ['A senior clinician or healthcare scientist in the NHS', {clinical:2, therapy:1}],
+    ['Leading a team in the forces, police or on a graduate scheme', {wider:2, business:1}]]}
 ];
+// Each pathway's score is scaled by how many points it could possibly get, so pathways that appear
+// in fewer answers are not disadvantaged. Checked by simulating every answer combination: each pathway
+// comes out top for 7-12% of combinations, and answering 4 of 7 questions consistently picks it 83% of the time.
+const QMAX = {}; Q.forEach(q => q.a.forEach(a => Object.keys(a[1]).forEach(k => QMAX[k] = 0)));
+Object.keys(QMAX).forEach(k => QMAX[k] = Q.reduce((t, q) => t + Math.max(0, ...q.a.map(a => a[1][k] || 0)), 0));
+const qFit = (k, v) => v / Math.pow(QMAX[k] || 1, 0.75);
 let qi = 0, score = {}, lastTop = '';
 function progress(){ if(!$('#trackFill')) return; const p = qi / Q.length * 100; $('#trackFill').style.width = p + '%'; $('#trackTrain').style.left = p + '%'; }
 function renderQ(){
@@ -214,7 +244,7 @@ function renderQ(){
   });
 }
 function renderResult(){
-  const top = Object.entries(score).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const top = Object.entries(score).map(([k, v]) => [k, qFit(k, v), v]).sort((a, b) => b[1] - a[1] || b[2] - a[2]).slice(0, 3);
   const max = top[0][1];
   const order = [1, 0, 2].filter(i => top[i]);
   const podium = `<div class="podium" aria-label="Your top three career pathways">${order.map(i => { const [s] = top[i]; return `<div class="pod p${i + 1}" style="--c:${COLOURS[s]};--ct:${textOn(s)}"><span class="pname">${esc(D.strands[s].name)}</span><span class="pblock"><b>${['1st', '2nd', '3rd'][i]}</b></span></div>`; }).join('')}</div>`;

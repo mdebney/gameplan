@@ -646,3 +646,6 @@ body.heroB .stats{margin-top:6px}
 .egoff{color:#6f5a66}
 .btn.big:not(.ghost-light):not(.ghost),.xhero .btn.big:not(.ghost-light){background:#d4166f}
 @media print{.rline,.rlinesec,.upnext,.draftbar,.pp-rate-guide{display:none!important}.pp-book{display:block}.pp-book>*{break-inside:avoid}}
+.dd summary{cursor:pointer;list-style:none}.dd summary::-webkit-details-marker{display:none}
+.dd .ddmore{text-decoration:underline;color:var(--amber);white-space:nowrap}.dd .ddmore::after{content:" ▾"}.dd[open] .ddmore::after{content:" ▴"}
+.dd p{margin:8px 0 2px}.dd summary:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
