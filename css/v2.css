@@ -649,3 +649,5 @@ body.heroB .stats{margin-top:6px}
 .dd summary{cursor:pointer;list-style:none}.dd summary::-webkit-details-marker{display:none}
 .dd .ddmore{text-decoration:underline;color:var(--amber);white-space:nowrap}.dd .ddmore::after{content:" ▾"}.dd[open] .ddmore::after{content:" ▴"}
 .dd p{margin:8px 0 2px}.dd summary:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.keyb{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5;opacity:.85;white-space:nowrap}
+.keynote{font-size:14px}

@@ -42,6 +42,8 @@ const isOpen = j => j.c ? j.c >= today : (!!j.f && daysAgo(j.f) <= 30);
 const latest = J.reduce((m, j) => j.f && j.f > m ? j.f : m, '');
 const weekAgo = latest ? new Date(new Date(latest).getTime() - 6*864e5).toISOString().slice(0, 10) : '';
 const isNew = j => j.f && j.f >= weekAgo;
+const isKeyOnly = j => !(j.du && j.du.length);
+const KEY_NOTE = 'Key details only: we saved the main facts about this role, but the full job description was not available. More detail may be added if we find it.';
 const textOn = s => ['teach','fitness','wider'].includes(s) ? '#2b0f1f' : '#fff';
 
 /* ---------- job panel ---------- */
@@ -50,6 +52,7 @@ function openJob(j){
   const list = a => `<ul class="plain">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const req = (j.rq || []).filter(x => !/^full requirements not listed|^further requirements in/i.test(x));
   let h = `<dl class="jfacts"><dt>Employer</dt><dd>${esc(j.e)}</dd><dt>Where</dt><dd>${esc(j.l || 'Not stated')}</dd>${j.p ? `<dt>Pay</dt><dd>${esc(j.p)}</dd>` : ''}${j.co ? `<dt>Contract</dt><dd>${esc(j.co)}</dd>` : ''}<dt>Career stage</dt><dd>${esc(STAGE[j.st] || j.st)}</dd>${j.c ? `<dt>${open ? 'Closes' : 'Closed'}</dt><dd>${esc(fmtDate(j.c))}</dd>` : ''}</dl>`;
+  if(isKeyOnly(j)) h += `<p class="note keynote">${esc(KEY_NOTE)}</p>`;
   if(j.sum) h += `<h3>The role</h3><p>${esc(j.sum)}</p>`;
   if(j.du && j.du.length) h += `<h3>Job description: what you'd do</h3>${list(j.du)}`;
   if(req.length || (j.de && j.de.length) || (j.qu && j.qu.length) || (j.qa && j.qa.length)){
@@ -286,7 +289,7 @@ function ticket(j, i){
     <span class="stub"><b>${CODE[j.s]}</b><span>${esc(STAGE[j.st] || '')}</span></span>
     <span class="tmain">${isNew(j) ? '<span class="newb">New</span>' : ''}<span class="tt">${esc(j.t)}</span><span class="te">${esc(j.e)}</span>
       <span class="tmeta"><span>${esc((j.l || '').replace(/\s*\((international|hybrid; international)[^)]*\)/, ''))}</span>${j.p && !/^not stated|^competitive$/i.test(j.p) ? `<span>${esc(j.p.length > 60 ? j.p.slice(0, 58) + '…' : j.p)}</span>` : ''}</span>
-      <span class="twhen">${esc(when)}${j.ty !== 'job' ? ` · ${esc(j.ty.replace('-', ' '))}` : ''}</span></span></button>`;
+      <span class="twhen">${esc(when)}${j.ty !== 'job' ? ` · ${esc(j.ty.replace('-', ' '))}` : ''}${isKeyOnly(j) ? ` <span class="keyb" title="${esc(KEY_NOTE)}">Key details</span>` : ''}</span></span></button>`;
 }
 let current = [];
 function renderTickets(){
