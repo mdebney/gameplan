@@ -181,7 +181,7 @@ function renderMap(animate){
     const g = el('g', {class:'term', tabindex:0, role:'button', 'data-s':s, 'aria-label': `${S.name}: ${S.roles.length} careers`}, gTerm);
     el('circle', {cx:X.T, cy:y, r:10, fill:'#fff', stroke:COLOURS[s], 'stroke-width':5}, g);
     el('text', {x:X.T + 20, y:y + 1, fill:COLOURS[s] === '#5b6770' ? '#4a535a' : COLOURS[s]}, g).textContent = S.name;
-    el('text', {x:X.T + 20, y:y + 19, class:'n'}, g).textContent = `${S.roles.length} careers` + (S.pg.length ? `, ${S.pg.length} postgraduate routes` : '');
+    el('text', {x:X.T + 20, y:y + 19, class:'n'}, g).textContent = `${S.roles.length} careers` + (window.PGCONN && S.pg.length ? ` · ${window.PGCONN.level(s).short.toLowerCase()}` : '');
     g.addEventListener('mouseenter', () => focusOn({lines:[s]}));
     g.addEventListener('mouseleave', clearFocus);
     bind(g, () => { pin({lines:[s]}); openStrand(s); });
@@ -297,7 +297,7 @@ function openStrand(s){
   h += `<h3>Where it leads</h3><div class="ladder" style="--c:${c}">` + cols.map(([k, t]) => `<div class="rung"><h4>${t}</h4>${rs.filter(r => r.lvl === k).map(r => `<button data-role="${r.id}">${esc(r.t)}</button>`).join('') || '<span class="empty">None listed yet</span>'}</div>`).join('') + '</div>';
   const pgR = rs.filter(r => r.lvl === 'needs-postgrad');
   if(pgR.length) h += `<h3>Careers that need further study</h3><div class="chips">` + pgR.map(r => `<button class="chip" data-role="${r.id}">${esc(r.t)}</button>`).join('') + '</div>';
-  if(S.pg.length){ h += `<h3>Postgraduate next stops at Hallam</h3><ul class="plain">` + S.pg.map(id => D.pg.courses.find(p => p.id === id)).filter(Boolean).map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a> <small>(${esc(p.length || p.mode || '')})</small></li>`).join('') + '</ul>'; }
+  if(S.pg.length){ const L = window.PGCONN ? window.PGCONN.level(s) : null; h += `<h3>Make your connection</h3>${L ? `<p><b>${esc(L.label)}.</b> ${esc(L.why)}</p>` : ''}<p><a href="next-steps.html?line=${s}#conn">See all connections from this pathway</a></p><ul class="plain">` + (window.PGCONN ? window.PGCONN.coursesFor(s) : S.pg.map(id => D.pg.courses.find(p => p.id === id)).filter(Boolean)).map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a> <small>(${esc(p.length || p.mode || '')})</small></li>`).join('') + '</ul>'; }
   // experience
   const cnt = {}; rs.forEach(r => r.exp.forEach(e => { const k = e.trim(); cnt[k] = (cnt[k] || 0) + 1; }));
   const top = Object.entries(cnt).sort((a,b) => b[1] - a[1]).slice(0, 6);

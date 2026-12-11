@@ -1,0 +1,123 @@
+/* =========================================================
+   Make your connection: postgraduate routes as interchanges
+   Loaded after data files, before app.js. Renders on the Next steps page.
+   ========================================================= */
+(function(){
+const D = window.CAREERS_DATA, JD = window.JOBS_DATA;
+const PG = D.pg, COURSES = PG.courses.filter(c => c.verified !== false);
+const isSchool = c => /\/sport-and-physical-activity\//.test(c.url || '');
+const byId = id => COURSES.find(c => c.id === id);
+let COLOURS = {}, ORDER = [];
+const DISCOUNT = (PG.schemes || []).find(s => /discount/.test(s.id));
+
+/* How much each pathway relies on further study.
+   'need' entries are professional-registration facts; the rest come from what adverts ask for. */
+const NEED = {
+  teach: "To teach in most state schools in England you need Qualified Teacher Status (QTS). A PGCE with QTS is the most common route; school-based and apprenticeship routes also exist. Coaching, school sport and further education roles do not always need it.",
+  psych: "To work as a registered sport and exercise psychologist you need a BPS-accredited master's, then further supervised training and HCPC registration. Welfare, safeguarding and player care roles usually do not.",
+  clinical: "Physiotherapy, occupational therapy, dietetics and nursing all need a pre-registration course before you can register and practise. Many clinical exercise and healthcare science support roles do not."
+};
+const WHY = {
+  research: "University lecturing and research roles usually ask for a PhD, or for you to be working towards one. Technician and research assistant roles often ask for a degree or master's.",
+  perf: "Many applied sport science and strength and conditioning roles ask for a master's, often alongside accreditation such as CASES or UKSCA. Internships and entry roles often do not.",
+  therapy: "Sports therapists can practise with an accredited degree. Changing to physiotherapy needs a pre-registration master's.",
+  analysis: "Most analyst roles ask for a degree, a portfolio and software skills. A master's can help with data science and research-heavy roles."
+};
+function stats(s){
+  const J = (JD && JD.jobs || []).filter(j => j.s === s && j.ty !== 'volunteer' && j.st !== 'student');
+  const n = J.filter(j => (j.ask || []).includes('Postgraduate study')).length;
+  return {n, of: J.length, pct: J.length ? Math.round(100 * n / J.length) : 0};
+}
+function level(s){
+  const st = stats(s);
+  if(NEED[s]) return {k:'need', label:"You'll need to change for some roles", short:'Change for some roles', why: NEED[s], st};
+  if(st.of >= 10 && st.pct >= 25) return {k:'often', label:'A connection often helps', short:'Connection often helps', why: WHY[s] || '', st};
+  return {k:'stay', label:'Most people stay on this train', short:'Most stay on this train', why: WHY[s] || "Most roles on this pathway ask for a degree and experience rather than further study. A master's can still help you specialise, move up or change direction.", st};
+}
+const coursesFor = s => (D.strands[s] && D.strands[s].pg || []).map(byId).filter(Boolean).sort((a, b) => isSchool(b) - isSchool(a));
+window.PGCONN = {level, stats, coursesFor, isSchool};
+
+function render(){
+  const box = document.getElementById('conn'); if(!box) return;
+  ({COLOURS, ORDER} = window.YR);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const LINES = ORDER.slice();
+  const qp = new URLSearchParams(location.search).get('line');
+  let line = (qp && D.strands[qp] && qp !== 'wider') ? qp : '';
+  let cmp = [];
+  const draw = () => {
+    const lv = line ? level(line) : null;
+    const list = line ? coursesFor(line) : COURSES.slice().sort((a, b) => isSchool(b) - isSchool(a));
+    const chips = `<div class="cn-lines" role="group" aria-label="Choose a career pathway"><button aria-pressed="${!line}" data-cl="">All pathways</button>${LINES.map(s => `<button aria-pressed="${line === s}" data-cl="${s}" style="--c:${COLOURS[s]}${line === s ? ';color:' + window.YR2.textOn(s) : ''}"><span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].name)}</button>`).join('')}</div>`;
+    const check = lv ? `<div class="cn-check cn-${lv.k}"><p class="cn-q">Do I need to change at ${esc(D.strands[line].name)}?</p><p class="cn-a">${esc(lv.label)}</p><p>${esc(lv.why)}</p>${lv.st.of ? `<p class="cn-data">${lv.st.n} of the ${lv.st.of} adverts we have found on this pathway asked for postgraduate study.</p>` : ''}</div>`
+      : `<div class="cn-overview">${LINES.map(s => { const l = level(s); return `<button class="cn-ov cn-${l.k}" data-cl="${s}" style="--c:${COLOURS[s]}"><span class="dot" style="background:${COLOURS[s]}"></span><b>${esc(D.strands[s].short || D.strands[s].name)}</b><span>${esc(l.short)}</span></button>`; }).join('')}</div>`;
+    box.innerHTML = `${chips}${check}
+      <h2 class="cn-h">Connections${line ? ' from ' + esc(D.strands[line].name) : ''}</h2>
+      ${connMap(line, list, esc)}
+      ${DISCOUNT ? `<div class="cn-disc"><b>Hallam graduates travel cheaper.</b> ${esc(DISCOUNT.summary)} It does not apply to PGCE or MPhil courses. <a href="${esc(DISCOUNT.url)}" target="_blank" rel="noopener">Check eligibility</a></div>` : ''}
+      <h2 class="cn-h">Connections board</h2>
+      <div class="board cn-board"><div class="board-top"><span class="board-title">Connecting services</span><span class="board-from">from Hallam${line ? ', ' + esc(D.strands[line].name) : ''}</span></div>
+      <table class="cn-tab"><thead><tr><th scope="col">Service</th><th scope="col">Departs</th><th scope="col">Journey</th><th scope="col">Calling at</th><th scope="col"><span class="sr">Compare</span></th></tr></thead><tbody>
+      ${list.map(c => `<tr class="${isSchool(c) ? 'own' : ''}"><td><button class="cn-open" data-cid="${c.id}">${esc(c.title)}</button>${isSchool(c) ? '<span class="cn-own">School of Sport and Physical Activity</span>' : '<span class="cn-else">Elsewhere at Hallam</span>'}</td><td>${esc((c.startDates || [])[0] || '')}</td><td>${esc(c.length || '')}</td><td>${esc((c.leadsTo || []).slice(0, 3).join(', '))}</td><td><label class="cn-cmp"><input type="checkbox" data-cmp="${c.id}" ${cmp.includes(c.id) ? 'checked' : ''}> Compare</label></td></tr>`).join('')}
+      </tbody></table></div>
+      <div id="cnTicket"></div>
+      ${compare(esc)}`;
+    box.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { line = b.dataset.cl; cmp = []; draw(); history.replaceState(null, '', line ? '?line=' + line + '#conn' : location.pathname + '#conn'); });
+    box.querySelectorAll('[data-cid]').forEach(b => b.onclick = () => ticket(b.dataset.cid, esc));
+    box.querySelectorAll('[data-cmp]').forEach(b => b.onchange = () => { const id = b.dataset.cmp; cmp = b.checked ? [...cmp.filter(x => x !== id), id].slice(-2) : cmp.filter(x => x !== id); draw(); const el = document.getElementById('cnCompare'); if(el && cmp.length === 2) el.scrollIntoView({behavior:'smooth', block:'nearest'}); });
+  };
+  function compare(esc){
+    if(cmp.length < 2) return cmp.length ? '<p class="cn-hint">Tick one more course to compare them side by side.</p>' : '';
+    const [a, b] = cmp.map(byId);
+    const row = (t, f) => `<tr><th scope="row">${t}</th><td>${f(a)}</td><td>${f(b)}</td></tr>`;
+    const li = x => x && x.length ? '<ul>' + x.map(i => `<li>${esc(i)}</li>`).join('') + '</ul>' : '<span class="muted">Not stated</span>';
+    return `<div id="cnCompare"><h2 class="cn-h">Compare connections</h2><table class="cn-ctab"><thead><tr><th></th><th scope="col">${esc(a.title)}</th><th scope="col">${esc(b.title)}</th></tr></thead><tbody>
+      ${row('Where', c => isSchool(c) ? 'School of Sport and Physical Activity' : 'Elsewhere at Hallam')}
+      ${row('Length', c => esc(c.length || ''))}${row('Study mode', c => esc(c.mode || ''))}${row('Fees', c => esc(c.fees || ''))}
+      ${row('Hallam graduate discount', c => DISCOUNT && (DISCOUNT.appliesTo || []).includes(c.id) ? 'Yes, if eligible' : 'Not listed for this course')}
+      ${row('Entry', c => li(c.entryRequirements))}${row('Accreditation', c => li(c.accreditation))}${row('Calling at', c => li(c.leadsTo))}
+      </tbody></table></div>`;
+  }
+  function ticket(id, esc){
+    const c = byId(id), el = document.getElementById('cnTicket'); if(!c) return;
+    const li = x => x && x.length ? '<ul>' + x.map(i => `<li>${esc(typeof i === 'string' ? i : i.module + (i.why ? ': ' + i.why : ''))}</li>`).join('') + '</ul>' : '';
+    const disc = DISCOUNT && (DISCOUNT.appliesTo || []).includes(c.id);
+    el.innerHTML = `<div class="cn-ticket" tabindex="-1"><div class="cn-tk-head"><span>${isSchool(c) ? 'School of Sport and Physical Activity' : 'Elsewhere at Hallam'}</span><button class="linkbtn" id="cnClose">Close</button></div>
+      <h3>${esc(c.title)}</h3><p class="cn-tk-meta">${esc(c.mode || '')} · ${esc(c.length || '')} · ${esc(c.campus || '')} · Departs ${esc((c.startDates || [])[0] || 'see course page')}</p>
+      ${c.leadsTo && c.leadsTo.length ? `<h4>Calling at</h4>${li(c.leadsTo)}` : ''}
+      ${c.entryRequirements && c.entryRequirements.length ? `<h4>Boarding requirements</h4>${li(c.entryRequirements)}` : ''}
+      ${c.accreditation && c.accreditation.length ? `<h4>Accreditation</h4>${li(c.accreditation)}` : ''}
+      ${c.helpfulElectives && c.helpfulElectives.length ? `<h4>Electives that relate well</h4>${li(c.helpfulElectives)}` : ''}
+      ${c.fees ? `<h4>Fare</h4><p>${esc(c.fees)}${disc ? ' Hallam graduates may get £2,000 off a full-time course.' : ''}</p>` : ''}
+      ${c.notes ? `<h4>Good to know</h4><p>${esc(c.notes)}</p>` : ''}
+      <p><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">See the course page</a></p><p class="cn-data">Checked on ${esc(PG.researchedOn || '')}. Always confirm details on the course page.</p></div>`;
+    document.getElementById('cnClose').onclick = () => { el.innerHTML = ''; };
+    el.querySelector('.cn-ticket').focus(); el.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+  draw();
+}
+
+/* A small route map: pathways (interchange) on the left, connecting courses on the right */
+function connMap(line, list, esc){
+  const lines = line ? [line] : ORDER.slice();
+  const own = list.filter(isSchool), other = list.filter(c => !isSchool(c));
+  const rowH = 34, top = 78;
+  const cy = {}; let y = top;
+  own.forEach(c => { cy[c.id] = y; y += rowH; }); if(own.length && other.length) y += 34; const otherTop = y; other.forEach(c => { cy[c.id] = y; y += rowH; });
+  const H = Math.max(y, top + lines.length * rowH) + 10;
+  const lx = 300, cx = 640;
+  const ly = {}; const span = (H - top - 20); lines.forEach((s, i) => ly[s] = lines.length === 1 ? (top + (H - top) / 2 - 20) : top + i * (span / Math.max(1, lines.length - 1)));
+  let g = `<text x="${lx}" y="22" text-anchor="end" class="col-h">Your career pathway</text><text x="${cx + 18}" y="22" class="col-h">Connecting course</text>`;
+  if(own.length) g += `<text x="${cx + 18}" y="${top - 18}" class="cn-grp">School of Sport and Physical Activity</text>`;
+  if(other.length) g += `<text x="${cx + 18}" y="${otherTop - 18}" class="cn-grp">Elsewhere at Hallam</text>`;
+  lines.forEach(s => (D.strands[s].pg || []).forEach(id => { if(cy[id] === undefined) return; const y1 = ly[s], y2 = cy[id], mx = (lx + cx) / 2;
+    g += `<path d="M${lx + 12},${y1} C${mx},${y1} ${mx},${y2} ${cx - 10},${y2}" class="cn-ln${byId(id) && isSchool(byId(id)) ? '' : ' else'}" stroke="${COLOURS[s]}" stroke-width="${line ? 5 : 3}"/>`; }));
+  lines.forEach(s => { const l = level(s);
+    g += `<g class="cn-term"><circle cx="${lx}" cy="${ly[s]}" r="11" fill="#fff" stroke="${COLOURS[s]}" stroke-width="5"/>${l.k !== 'stay' ? `<circle cx="${lx}" cy="${ly[s]}" r="4" fill="${COLOURS[s]}"/>` : ''}<text x="${lx - 20}" y="${ly[s] + 5}" text-anchor="end" class="cn-tl" fill="${COLOURS[s]}">${esc(D.strands[s].short || D.strands[s].name)}</text></g>`; });
+  list.forEach(c => { const y = cy[c.id];
+    g += `<g class="cn-stop${isSchool(c) ? ' own' : ''}"><rect x="${cx - 12}" y="${y - 9}" width="24" height="18" rx="6"/><text x="${cx + 20}" y="${y + 5}">${esc(c.title)}</text></g>`; });
+  return `<div class="cn-mapwrap"><svg class="cn-map" viewBox="0 0 1100 ${H}" role="img" aria-label="Connections from ${line ? esc(D.strands[line].name) : 'each career pathway'} to postgraduate courses at Hallam">${g}</svg></div>
+    <p class="cn-key"><span class="cn-k1"></span> School of Sport and Physical Activity course <span class="cn-k2"></span> Elsewhere at Hallam <span class="cn-k3"></span> Filled centre: further study needed or often asked for</p>`;
+}
+document.addEventListener('DOMContentLoaded', render);
+})();
