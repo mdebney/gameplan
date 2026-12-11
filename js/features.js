@@ -228,6 +228,7 @@ function renderPassport(){
       </div>
       <p class="ppmsg" role="status" aria-live="polite">${window.ppMsg ? esc(window.ppMsg) : ''}</p>
       <div class="pp-note"><b>Where is my passport kept?</b> Only in this web browser on this device. It saves automatically as you go, and nothing is sent to Sheffield Hallam or anyone else. It will be lost if you clear your browser data, use a shared or private-browsing computer, or switch device. To keep it safe, use <b>Download my passport file</b> now and then, and <b>Open a passport file</b> to carry on from any device.</div>
+      <p class="pp-crq">At each season review, also update your <a href="https://unihub.shu.ac.uk/students/workflows/detail/182" target="_blank" rel="noopener">Career Readiness Questionnaire on UniHub</a>. Unlike this passport, it is shared with the University, so Employability Advisers can send you advice that fits where you are.</p>
       ${leads}
       <p><button class="btn ghost" id="ppprint">Print or save as PDF</button></p>
       
