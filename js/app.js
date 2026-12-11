@@ -8,8 +8,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- configuration ---------- */
-const COLOURS = {perf:'#ac145a', analysis:'#1f5fa8', clinical:'#00847a', therapy:'#e31c79', community:'#3e8e2f',
-  teach:'#c77d00', coach:'#d0571e', psych:'#7a4fb0', business:'#672146', fitness:'#2a9fd6', research:'#5b6770', wider:'#8c7a5b', develop:'#8a6d00', commercial:'#b0306a'};
+const COLOURS = {perf:'#ac145a', analysis:'#1f5fa8', clinical:'#00847a', therapy:'#d4166f', community:'#2f7d25',
+  teach:'#c77d00', coach:'#c24e17', psych:'#7a4fb0', business:'#672146', fitness:'#2a9fd6', research:'#5b6770', wider:'#8c7a5b', develop:'#8a6d00', commercial:'#b0306a'};
 const ORDER = ['business','commercial','develop','community','teach','coach','psych','analysis','research','perf','fitness','therapy','clinical'];
 const WINDOWS = [['L5','Year 2 elective','Semester 2'],['L6S1','Final year elective','Semester 1'],['L6S2','Final year elective','Semester 2']];
 const SHORT = {

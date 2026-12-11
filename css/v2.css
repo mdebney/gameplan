@@ -472,7 +472,7 @@ body.screen .stats dt{font-size:clamp(32px,3.6vw,60px)}
 .rlinesec h2{font-family:var(--display);font-weight:900;font-stretch:118%;font-size:clamp(26px,3vw,40px);margin:0 0 20px;color:var(--maroon)}
 .rline.big{padding:0;background:none;border:0}
 .rline.big ol{min-width:760px}
-.rline.big ol::before{top:16px;height:10px;border-radius:5px;background:linear-gradient(90deg,#ac145a,#e31c79,#c77d00,#3e8e2f,#1f5fa8,#672146)}
+.rline.big ol::before{top:16px;height:10px;border-radius:5px;background:linear-gradient(90deg,#ac145a,#e31c79,#c77d00,#2f7d25,#1f5fa8,#672146)}
 .rline.big i{width:38px;height:38px;border-width:6px;border-color:var(--ink)}
 .rline.big b{font-family:var(--display);font-stretch:108%;font-size:18px;margin-top:6px}
 .rline.big span{font-size:13.5px;color:var(--ink-2);max-width:17ch;line-height:1.3}
@@ -501,7 +501,7 @@ a.tz:hover b{text-decoration:underline}
 .mini-ladder{display:flex;align-items:flex-end;gap:10px;height:100%;border-bottom:3px solid rgba(255,255,255,.6);padding-top:26px}
 .ml{flex:1;height:var(--h);background:var(--c);border-radius:8px 8px 0 0;position:relative;display:block}
 .ml em{position:absolute;top:-24px;left:0;right:0;text-align:center;font-style:normal;font-family:var(--display);font-weight:800;font-size:16px}
-.ml small{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11.5px;color:#fff;opacity:.9}
+.ml small{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--ct,#fff)}
 #tzNew ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;height:100%;align-content:start}
 #tzNew button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:10px 12px;cursor:pointer}
 #tzNew button:hover{background:rgba(255,255,255,.14)}
@@ -664,3 +664,4 @@ body.heroB .stats{margin-top:6px}
 .jbar .jsort,.jbar #fFull{color:#fff}.jbar #fFull{text-decoration:underline;background:none;border:0;font:inherit;font-weight:700;cursor:pointer}
 .jfilters .flabel{color:#fff;font-weight:700;margin:12px 0 4px;font-size:14px}
 .board-from{white-space:nowrap}@media (max-width:620px){.board-top{flex-wrap:wrap}.board-from{order:5;flex-basis:100%;margin-top:2px}}
+.ml.tbc small{color:#fff}

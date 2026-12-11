@@ -44,7 +44,8 @@ const weekAgo = latest ? new Date(new Date(latest).getTime() - 6*864e5).toISOStr
 const isNew = j => j.f && j.f >= weekAgo;
 const isKeyOnly = j => !(j.du && j.du.length);
 const KEY_NOTE = 'Key details only: we saved the main facts about this role, but the full job description was not available. More detail may be added if we find it.';
-const textOn = s => ['teach','fitness','wider'].includes(s) ? '#2b0f1f' : '#fff';
+const textOn = s => { const lum = h => { const c = [1,3,5].map(i => { const x = parseInt(h.substr(i,2),16)/255; return x <= .03928 ? x/12.92 : ((x+.055)/1.055)**2.4; }); return .2126*c[0] + .7152*c[1] + .0722*c[2]; };
+  const L = lum(COLOURS[s] || '#000000'), white = 1.05/(L+.05), dark = (L+.05)/(lum('#2b0f1f')+.05); return white >= dark ? '#fff' : '#2b0f1f'; };
 
 /* ---------- job panel ---------- */
 function openJob(j){

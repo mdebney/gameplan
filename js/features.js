@@ -111,7 +111,7 @@ function payData(s){
 let payLine = (() => { const l = new URLSearchParams(location.search).get('line'); return (l && D.strands[l]) ? l : (window.YR2.quizTops()[0] || randomLine()); })();
 function renderPay(){
   const box = $('#payladder'); if(!box) return;
-  $('#paylines').innerHTML = LINES.map(s => `<button aria-pressed="${s === payLine}" data-l="${s}" style="--c:${COLOURS[s]}"><span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].name)}</button>`).join('');
+  $('#paylines').innerHTML = LINES.map(s => `<button aria-pressed="${s === payLine}" data-l="${s}" style="--c:${COLOURS[s]}${s === payLine ? ';color:' + window.YR2.textOn(s) : ''}"><span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].name)}</button>`).join('');
   $('#paylines').querySelectorAll('button').forEach(b => b.onclick = () => { payLine = b.dataset.l; renderPay(); });
   const d = payData(payLine), c = COLOURS[payLine];
   const top = Math.max(60000, ...d.filter(x => x.n >= MINPAY && x.hi).map(x => x.hi));
@@ -406,7 +406,7 @@ function renderTeasers(){
   drawMap('#tzMap', 'uk', J, null, true);
   const s = window.YR2.quizTops()[0] || randomLine(), d = payData(s), ok = x => x.n >= MINPAY && x.lo;
   const top = Math.max(60000, ...d.filter(ok).map(x => x.hi));
-  $('#tzPay').innerHTML = `<span class="mini-ladder" style="--c:${COLOURS[s]}">${d.map(x => ok(x) ? `<span class="ml" style="--h:${Math.max(14, x.hi / top * 100)}%"><em>${k(x.hi)}</em><small>${esc(x.short)}</small></span>` : `<span class="ml tbc" style="--h:14%"><em>More soon</em><small>${esc(x.short)}</small></span>`).join('')}</span>`;
+  $('#tzPay').innerHTML = `<span class="mini-ladder" style="--c:${COLOURS[s]};--ct:${window.YR2.textOn(s)}">${d.map(x => ok(x) ? `<span class="ml" style="--h:${Math.max(14, x.hi / top * 100)}%"><em>${k(x.hi)}</em><small>${esc(x.short)}</small></span>` : `<span class="ml tbc" style="--h:14%"><em>More soon</em><small>${esc(x.short)}</small></span>`).join('')}</span>`;
   $('#tzPayCap').textContent = `${D.strands[s].name}: pay from starting out to the most senior roles`;
   const latest = J.filter(j => j.f).sort((a, b) => b.f < a.f ? -1 : 1);
   const pick = [...latest.filter(j => j.r === 'local'), ...latest.filter(j => j.r !== 'local')].slice(0, 3);
