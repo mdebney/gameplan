@@ -69,7 +69,7 @@ function renderCourses(){
 
 /* ---------- route map ---------- */
 const X = {O:110, L5:400, L6S1:690, L6S2:975, T:1170};
-const TOP = 126, LG = 7.5;
+const TOP = 108, LG = 7.5;
 function el(tag, attrs, parent){ const e = document.createElementNS(SVGNS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
 function wrap(text, max){ const words = text.split(' '); const lines = ['']; words.forEach(w => { const cur = lines[lines.length-1]; if((cur + ' ' + w).trim().length > max && cur) lines.push(w); else lines[lines.length-1] = (cur + ' ' + w).trim(); }); return lines; }
 function bez(x1,y1,x2,y2){ const dx = (x2-x1)*0.5; return `C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`; }
@@ -96,7 +96,7 @@ function renderMap(animate){
   const svg = $('#map'); svg.innerHTML = ''; svg.classList.remove('focus');
   const {lines, path, cols, tOrder} = layout();
   const n = tOrder.length + 1; // + any-degree terminus
-  const termGap = 50, extra = 84, height = TOP + n*termGap + 30 + extra;
+  const termGap = 50, extra = 64, height = TOP + n*termGap + 30 + extra;
   svg.setAttribute("viewBox", `0 0 1560 ${height}`);
   const bottom = height - 40 - extra;
 
@@ -105,11 +105,11 @@ function renderMap(animate){
   heads.forEach(([k,a,b]) => { const x = X[k]; const g = el('g', {}, svg);
     el('text', {x, y:38, 'text-anchor': k==='T' ? 'start' : 'middle', class:'col-h'}, g).textContent = a;
     el('text', {x, y:56, 'text-anchor': k==='T' ? 'start' : 'middle', class:'col-sub'}, g).textContent = b;
-    if(k!=='O' && k!=='T') el('line', {x1:x, x2:x, y1:k==='L5' ? 104 : 72, y2:bottom, class:'col-rule'}, g);
+    if(k!=='O' && k!=='T') if(k!=='L5') el('line', {x1:x, x2:x, y1:72, y2:bottom, class:'col-rule'}, g);
   });
 
   // terminus positions
-  const ty = {}; tOrder.forEach((s,i) => ty[s] = TOP + 20 + i*termGap); const yAny = bottom + 64; ty.wider = yAny;
+  const ty = {}; tOrder.forEach((s,i) => ty[s] = TOP + 20 + i*termGap); const yAny = bottom + 46; ty.wider = yAny;
 
   // station positions
   const st = {};
@@ -126,7 +126,7 @@ function renderMap(animate){
   const oy0 = ty[tOrder[0]] + 10, oy1 = bottom - 10;
   const oy = {}; [...tOrder,'wider'].forEach((s,i,a) => oy[s] = (oy0+oy1)/2 + (i - (a.length-1)/2)*LG*1.8);
 
-  const gLines = el('g', {}, svg), gStn = el('g', {}, svg), gTerm = el('g', {}, svg);
+  const gAb = el('g', {}, svg), gLines = el('g', {}, svg), gStn = el('g', {}, svg), gTerm = el('g', {}, svg);
 
   // lines
   tOrder.forEach(s => {
@@ -149,8 +149,9 @@ function renderMap(animate){
   anyLbl.textContent = "Careers open to any degree: graduate schemes, armed forces, police and more. They don't depend on your electives.";
   // study abroad: an alternative to the Year 2 elective semester, not a stop on any line
   const ab = el('g', {class:'abroad', tabindex:0, role:'button', 'aria-label':'Or study abroad for Year 2 semester 2'}, svg);
-  el('rect', {x:X.L5-118, y:68, width:236, height:32, rx:16}, ab);
-  el('text', {x:X.L5, y:89, 'text-anchor':'middle'}, ab).textContent = 'Or: study abroad for the semester';
+  gAb.appendChild(ab);
+  el('rect', {x:X.L5-34, y:oy0-34, width:68, height:oy1-oy0+52, rx:34}, ab);
+  el('text', {x:X.L5, y:oy0-44, 'text-anchor':'middle'}, ab).textContent = 'Or: study abroad for the semester';
   bind(ab, openAbroad);
 
   // origin

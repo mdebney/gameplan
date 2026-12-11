@@ -380,7 +380,7 @@ body.screen .stats dt{font-size:clamp(32px,3.6vw,60px)}
 
 .anylbl{font-size:13px;fill:#6f6250;font-style:italic;paint-order:stroke;stroke:#fdfbfc;stroke-width:5px}
 .abroad{cursor:pointer;outline:none}
-.abroad rect{fill:#fff;stroke:var(--maroon);stroke-width:2;stroke-dasharray:5 4}
+.abroad rect{fill:rgba(103,33,70,.05);stroke:var(--maroon);stroke-opacity:.45;stroke-width:2;stroke-dasharray:6 5}
 .abroad text{font-size:13.5px;font-weight:700;fill:var(--maroon)}
 .abroad:hover rect,.abroad:focus-visible rect{fill:var(--peaks);stroke:var(--pink)}
 .stn.ex text{text-decoration:none;font-style:italic}
