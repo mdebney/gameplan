@@ -53,7 +53,7 @@ function openJob(j){
   const req = (j.rq || []).filter(x => !/^full requirements not listed|^further requirements in/i.test(x));
   let h = `<dl class="jfacts"><dt>Employer</dt><dd>${esc(j.e)}</dd><dt>Where</dt><dd>${esc(j.l || 'Not stated')}</dd>${j.p ? `<dt>Pay</dt><dd>${esc(j.p)}</dd>` : ''}${j.co ? `<dt>Contract</dt><dd>${esc(j.co)}</dd>` : ''}<dt>Career stage</dt><dd>${esc(STAGE[j.st] || j.st)}</dd>${j.c ? `<dt>${open ? 'Closes' : 'Closed'}</dt><dd>${esc(fmtDate(j.c))}</dd>` : ''}</dl>`;
   if(isKeyOnly(j)) h += `<p class="note keynote">${esc(KEY_NOTE)}</p>`;
-  if((j.ds && j.ds.length) || (j.po && j.po.length)) h += `<p class="jtags">${(j.ds || []).map(d => `<span class="jtag d">${esc(d)}</span>`).join('')}${(j.po || []).map(d => `<span class="jtag p">${esc(d)}</span>`).join('')}</p>`;
+  if((j.ar && j.ar.length) || (j.po && j.po.length)) h += `<p class="jtags">${(j.ar || []).map(d => `<span class="jtag d">${esc(d)}</span>`).join('')}${(j.ds || []).map(d => `<span class="jtag d">${esc(d)}</span>`).join('')}${(j.po || []).map(d => `<span class="jtag p">${esc(d)}</span>`).join('')}</p>`;
   if(j.sum) h += `<h3>The role</h3><p>${esc(j.sum)}</p>`;
   if(j.du && j.du.length) h += `<h3>Job description: what you'd do</h3>${list(j.du)}`;
   if(req.length || (j.de && j.de.length) || (j.qu && j.qu.length) || (j.qa && j.qa.length)){
@@ -270,12 +270,13 @@ function renderResult(){
 if($('#quizBody')) renderQ();
 
 /* ---------- tickets ---------- */
-const F = {region:'local', line:'', stage:'', fresh:false, disc:'', pop:''};
-const DISCS = ['Physiology','Biomechanics','Psychology','Nutrition','Strength and conditioning','Coaching and teaching','Therapy and rehabilitation','Data and analysis','Health and physical activity','Business and management','Research'];
+const F = {region:'local', line:'', stage:'', fresh:false, disc:'', pop:'', area:''};
+const AREAS = ['Coaching','Teaching and education','Sport science and medicine','Performance analysis and data','Health and physical activity','Sport development and community','Fitness and leisure','Events and operations','Marketing, media and communications','Commercial and partnerships','Management and governance','Research'];
+const DISCS = ['Biomechanics','Nutrition','Physiology','Psychology','Strength and conditioning','Therapy and rehabilitation'];
 const POPS = ['Athletes and performance sport','Patients and clinical groups','Communities and the public','Children and young people','Military, police and workplaces','Gym members and clients','Students and researchers'];
 let shown = 12;
 function filtered(){
-  return J.filter(j => (F.region === 'all' || j.r === F.region || (F.region === 'uk' && j.r === 'local')) && (!F.line || j.s === F.line) && (!F.stage || j.st === F.stage) && (!F.fresh || isNew(j)) && (!F.disc || (j.ds || []).includes(F.disc)) && (!F.pop || (j.po || []).includes(F.pop)))
+  return J.filter(j => (F.region === 'all' || j.r === F.region || (F.region === 'uk' && j.r === 'local')) && (!F.line || j.s === F.line) && (!F.stage || j.st === F.stage) && (!F.fresh || isNew(j)) && (!F.area || (j.ar || []).includes(F.area)) && (!F.disc || (j.ds || []).includes(F.disc)) && (!F.pop || (j.po || []).includes(F.pop)))
     .sort((a, b) => (isOpen(b) - isOpen(a)) || ((a.c || '9999') < (b.c || '9999') ? -1 : 1));
 }
 function renderFilters(){
@@ -289,15 +290,16 @@ function renderFilters(){
   $('#fFresh').onclick = () => { F.fresh = !F.fresh; shown = 12; renderFilters(); renderTickets(); };
   $('#fLine').querySelectorAll('button').forEach(b => b.onclick = () => { F.line = b.dataset.l; shown = 12; renderFilters(); renderTickets(); });
   $('#fStage').querySelectorAll('button').forEach(b => b.onclick = () => { F.stage = b.dataset.st; shown = 12; renderFilters(); renderTickets(); });
-  if($('#fDisc')){
+  if($('#fArea')){
     const n = (key, v) => J.filter(j => (j[key] || []).includes(v)).length;
-    const DG = [['Sport and exercise science', ['Physiology','Biomechanics','Psychology']], ['Applied specialisms', ['Strength and conditioning','Nutrition','Data and analysis','Therapy and rehabilitation']], ['Across all courses', ['Coaching and teaching','Health and physical activity','Business and management','Research']]];
-    const dBtn = d => `<button aria-pressed="${F.disc === d}" data-d="${esc(d)}">${esc(d)} <small>${n('ds', d)}</small></button>`;
-    $('#fDisc').innerHTML = `<button aria-pressed="${!F.disc}" data-d="">Any discipline</button>` + DG.map(([g, ds]) => `<span class="dgl">${esc(g)}</span>${ds.map(dBtn).join('')}`).join('');
+    $('#fArea').innerHTML = `<button aria-pressed="${!F.area}" data-a="">Any area</button>` + AREAS.map(d => `<button aria-pressed="${F.area === d}" data-a="${esc(d)}">${esc(d)} <small>${n('ar', d)}</small></button>`).join('');
+    const sci = F.area === 'Sport science and medicine'; $('#fSciWrap').hidden = !sci; if(!sci) F.disc = '';
+    $('#fDisc').innerHTML = `<button aria-pressed="${!F.disc}" data-d="">All</button>` + DISCS.filter(d => n('ds', d)).map(d => `<button aria-pressed="${F.disc === d}" data-d="${esc(d)}">${esc(d)} <small>${n('ds', d)}</small></button>`).join('');
     $('#fPop').innerHTML = `<button aria-pressed="${!F.pop}" data-p="">Anyone</button>` + POPS.map(d => `<button aria-pressed="${F.pop === d}" data-p="${esc(d)}">${esc(d)} <small>${n('po', d)}</small></button>`).join('');
+    $('#fArea').querySelectorAll('button').forEach(b => b.onclick = () => { F.area = b.dataset.a; shown = 12; renderFilters(); renderTickets(); });
     $('#fDisc').querySelectorAll('button').forEach(b => b.onclick = () => { F.disc = b.dataset.d; shown = 12; renderFilters(); renderTickets(); });
     $('#fPop').querySelectorAll('button').forEach(b => b.onclick = () => { F.pop = b.dataset.p; shown = 12; renderFilters(); renderTickets(); });
-    if(F.disc || F.pop) $('.fmore').open = true;
+    if(F.area || F.disc || F.pop) $('.fmore').open = true;
   }
 }
 function ticket(j, i){

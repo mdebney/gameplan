@@ -25,6 +25,35 @@ POP = [
  ('Gym members and clients', r'\bgym\b|fitness|personal train|leisure centre|health club'),
  ('Students and researchers', r'universit|phd|studentship|lecturer|doctoral|higher education'),
 ]
+AREAS = [
+ ('Coaching', r'\bcoach(?!.*(strength|conditioning|s&c))|coaching|talent (id|identification|development)|player development'),
+ ('Teaching and education', r'teacher|teaching|\bpe\b|physical education|lecturer|tutor|education officer|school sport|outdoor education|instructor of'),
+ ('Sport science and medicine', r'physiolog|biomechanic|psycholog|nutrition|dietit|strength (and|&) conditioning|\bs&c\b|sports? scien|performance scien|therap|rehab|physio|massage|medical|doctor|soft tissue|athletic performance|physical performance'),
+ ('Performance analysis and data', r'analyst|analysis|\bdata\b|insight|scout|recruitment analyst|statistic|video|software|engineer|(?<!coach )developer|technolog'),
+ ('Sport development and community', r'participation|sport development|sports development|community|engagement officer|foundation|inclusion|club development|volunteer'),
+ ('Health and physical activity', r'physical activity|health (improvement|coach|trainer|promotion)|exercise referral|social prescrib|public health|active travel|active (schools|lifestyles|partnership)|wellbeing|prehab|cardiac|pulmonary|healthcare scien|clinical exercise'),
+ ('Fitness and leisure', r'\bgym\b|fitness|personal train|leisure|lifeguard|swim(ming)? teacher|duty manager|health club'),
+ ('Events and operations', r'event|operations|venue|facilit|stadium|ticket|match ?day|logistics'),
+ ('Marketing, media and communications', r'marketing|media|communications|content|social media|digital|pr\b|journalis|broadcast|brand'),
+ ('Commercial and partnerships', r'commercial|partnership|sponsor|sales|business development|fundrais|account manager|territory manager|retail'),
+ ('Management and governance', r'manager|director|head of|chief|governance|trustee|board|chair|finance|administrat|policy|hr\b'),
+ ('Research', r'research|phd|studentship|doctoral|professor|postdoc|laboratory|technician'),
+]
+SCI = ['Physiology','Biomechanics','Psychology','Nutrition','Strength and conditioning','Therapy and rehabilitation']
+def areas(a, ds):
+    head = (a.get('title','') + ' ' + a.get('pathway','')).lower()
+    text = ' '.join([head, a.get('summary','')]).lower()
+    ar = [n for n, rx in AREAS if re.search(rx, head)]
+    if any(d in SCI for d in ds) and 'Sport science and medicine' not in ar: ar.append('Sport science and medicine')
+    if 'Data and analysis' in ds and 'Performance analysis and data' not in ar: ar.append('Performance analysis and data')
+    if re.search(r'strength|conditioning|s&c', head) and 'Coaching' in ar: ar.remove('Coaching')
+    if not ar: ar = [n for n, rx in AREAS if re.search(rx, text)][:2]
+    if not ar: ar = ['Management and governance'] if re.search(r'officer|coordinator|co-ordinator', head) else []
+    # 'Management and governance' is a catch-all: drop it when a more specific area fits, unless the title says manager/director/head.
+    if len(ar) > 1 and 'Management and governance' in ar and not re.search(r'manager|director|head of|chief|governance|trustee|board|chair', head): ar.remove('Management and governance')
+    order = [n for n, _ in AREAS]
+    return sorted(dict.fromkeys(ar), key=order.index)[:3]
+
 def tag(a):
     text = ' '.join([a.get('title',''), a.get('pathway',''), a.get('summary',''), ' '.join(a.get('duties') or [])]).lower()
     title = (a.get('title','') + ' ' + a.get('pathway','')).lower()
@@ -41,4 +70,5 @@ def tag(a):
     head = ' '.join([a.get('title',''), a.get('pathway',''), a.get('employer','')]).lower()
     po = [n for n, rx in POP if re.search(rx, head)] or [n for n, rx in POP if re.search(rx, text)][:2]
     if 'Children and young people' in po and re.search(r'school|teacher|pupil', head): po = [x for x in po if x != 'Athletes and performance sport']
-    return ds[:4], po[:3]
+    ds = ds[:4]
+    return ds, po[:3], areas(a, ds)

@@ -47,7 +47,7 @@ for a in j['adverts']:
         'p': a.get('salary') or '', 'c': a.get('closes') or '', 'f': a.get('found') or '',
         'u': a.get('url') or '', 'pw': a.get('pathway') or '', 'sum': summ,
         'n': a.get('progressionNote') or '', 'rq': a.get('requirements') or None, 'de': a.get('desirable') or None,
-        'du': a.get('duties') or None, 'qu': a.get('qualifications') or None, 'qa': a.get('qualities') or None, 'co': a.get('contract') or '', 'sk': skill_tag(a), 'ds': disc_tag(a)[0], 'po': disc_tag(a)[1], 'so': a.get('source') or '', 'g': geo(loc, PW if region == 'world' else ({k: v for k, v in PUK.items() if k in ('sheffield','rotherham','barnsley','doncaster','conisbrough')} if region == 'local' else PUK)), 'gs': geo_all(loc, PW if region == 'world' else PUK)}.items() if v not in ('', None, [])})
+        'du': a.get('duties') or None, 'qu': a.get('qualifications') or None, 'qa': a.get('qualities') or None, 'co': a.get('contract') or '', 'sk': skill_tag(a), 'ds': [d for d in disc_tag(a)[0] if d in ('Physiology','Biomechanics','Psychology','Nutrition','Strength and conditioning','Therapy and rehabilitation')], 'po': disc_tag(a)[1], 'ar': disc_tag(a)[2], 'so': a.get('source') or '', 'g': geo(loc, PW if region == 'world' else ({k: v for k, v in PUK.items() if k in ('sheffield','rotherham','barnsley','doncaster','conisbrough')} if region == 'local' else PUK)), 'gs': geo_all(loc, PW if region == 'world' else PUK)}.items() if v not in ('', None, [])})
 open(os.path.join(ROOT, 'data/jobs.js'), 'w').write('window.JOBS_DATA=' + json.dumps({'updated': j.get('updated'), 'jobs': out}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 from collections import Counter
 print(len(out), Counter(o['r'] for o in out), Counter(o['s'] for o in out))
