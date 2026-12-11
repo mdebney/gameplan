@@ -93,18 +93,18 @@ const MINPAY = 5;
 const randomLine = () => { const ok = LINES.filter(l => l !== 'wider' && payData(l).filter(x => x.n >= MINPAY && x.lo).length >= 3); const pool = ok.length ? ok : ORDER; return pool[Math.floor(Math.random() * pool.length)]; };
 const med = a => { if(!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
 const TOPJOB = /\b(head of|director|chief|ceo|professor|principal|general manager|national lead)\b/i;
-const STEPS = [['early', 'Starting out'], ['mid', 'Building experience'], ['lead', 'Leading'], ['top', 'Top jobs']];
+const STEPS = [['early', 'Starting out', 'Starting'], ['mid', 'Building experience', 'Building'], ['lead', 'Leading', 'Leading'], ['top', 'Most senior roles', 'Most senior']];
 const LEADJOB = /\b(senior|lead|manager|coordinator lead)\b/i;
 const stepOfJob = j => j.cs ? j.cs : (TOPJOB.test(j.t) && j.st !== 'early' && j.st !== 'student') ? 'top' : j.st === 'senior' ? 'lead' : (j.st === 'mid' && LEADJOB.test(j.t)) ? 'lead' : j.st;
 const stepOfRole = r => r.lvl === 'entry' ? 'early' : r.lvl === 'early-career' ? 'mid' : r.lvl === 'senior' ? (TOPJOB.test(r.t) ? 'top' : 'lead') : '';
 function payData(s){
   const lineJobs = J.filter(j => j.s === s && j.st !== 'student');
-  return STEPS.map(([st, label]) => {
+  return STEPS.map(([st, label, short]) => {
     const jobsHere = lineJobs.filter(j => stepOfJob(j) === st);
     const fromJobs = jobsHere.map(j => ({j, v: parsePay(j.p)})).filter(x => x.v && x.v[1] <= x.v[0] * 2.2);
     const fromRoles = D.roles.filter(r => r.strand === s && stepOfRole(r) === st && r.sal && r.sal.lo > 1000 && !/self.?employed|freelance|private/i.test(r.t) && !(r.sal.hi && r.sal.hi > r.sal.lo * 2.2)).map(r => [r.sal.lo, r.sal.hi || r.sal.lo]);
     const all = [...fromJobs.map(x => x.v), ...fromRoles];
-    return {st, label, n: all.length, count: jobsHere.length, share: lineJobs.length ? jobsHere.length / lineJobs.length : 0, lo: med(all.map(x => x[0])), hi: med(all.map(x => x[1])), max: all.length ? Math.max(...all.map(x => x[1])) : null,
+    return {st, label, short, n: all.length, count: jobsHere.length, share: lineJobs.length ? jobsHere.length / lineJobs.length : 0, lo: med(all.map(x => x[0])), hi: med(all.map(x => x[1])), max: all.length ? Math.max(...all.map(x => x[1])) : null,
       ex: (fromJobs.length ? fromJobs.sort((a, b) => b.v[1] - a.v[1]).map(x => x.j) : jobsHere).slice(0, 3)};
   });
 }
@@ -406,8 +406,8 @@ function renderTeasers(){
   drawMap('#tzMap', 'uk', J, null, true);
   const s = window.YR2.quizTops()[0] || randomLine(), d = payData(s), ok = x => x.n >= MINPAY && x.lo;
   const top = Math.max(60000, ...d.filter(ok).map(x => x.hi));
-  $('#tzPay').innerHTML = `<span class="mini-ladder" style="--c:${COLOURS[s]}">${d.map(x => ok(x) ? `<span class="ml" style="--h:${Math.max(14, x.hi / top * 100)}%"><em>${k(x.hi)}</em><small>${esc(x.label.split(' ')[0])}</small></span>` : `<span class="ml tbc" style="--h:14%"><em>More soon</em><small>${esc(x.label.split(' ')[0])}</small></span>`).join('')}</span>`;
-  $('#tzPayCap').textContent = `${D.strands[s].name}: pay from starting out to the top jobs`;
+  $('#tzPay').innerHTML = `<span class="mini-ladder" style="--c:${COLOURS[s]}">${d.map(x => ok(x) ? `<span class="ml" style="--h:${Math.max(14, x.hi / top * 100)}%"><em>${k(x.hi)}</em><small>${esc(x.short)}</small></span>` : `<span class="ml tbc" style="--h:14%"><em>More soon</em><small>${esc(x.short)}</small></span>`).join('')}</span>`;
+  $('#tzPayCap').textContent = `${D.strands[s].name}: pay from starting out to the most senior roles`;
   const latest = J.filter(j => j.f).sort((a, b) => b.f < a.f ? -1 : 1);
   const pick = [...latest.filter(j => j.r === 'local'), ...latest.filter(j => j.r !== 'local')].slice(0, 3);
   $('#tzNew').innerHTML = `<ul>${pick.map(j => `<li><button data-pj="${J.indexOf(j)}"><span class="dot" style="background:${COLOURS[j.s]}"></span><span><b>${esc(j.t)}</b><small>${esc(j.e)}${j.r === 'local' ? ' · Sheffield area' : ''}</small></span></button></li>`).join('')}</ul>`;
