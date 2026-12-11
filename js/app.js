@@ -96,7 +96,7 @@ function renderMap(animate){
   const svg = $('#map'); svg.innerHTML = ''; svg.classList.remove('focus');
   const {lines, path, cols, tOrder} = layout();
   const n = tOrder.length + 1; // + any-degree terminus
-  const termGap = 50, extra = 90, height = TOP + n*termGap + 30 + extra;
+  const termGap = 50, extra = 104, height = TOP + n*termGap + 30 + extra;
   svg.setAttribute("viewBox", `0 0 1560 ${height}`);
   const bottom = height - 40 - extra;
 
@@ -109,7 +109,7 @@ function renderMap(animate){
   });
 
   // terminus positions
-  const ty = {}; tOrder.forEach((s,i) => ty[s] = TOP + 20 + i*termGap); const yAny = bottom + 70; ty.wider = yAny;
+  const ty = {}; tOrder.forEach((s,i) => ty[s] = TOP + 20 + i*termGap); const yAny = bottom + 84; ty.wider = yAny;
 
   // station positions
   const st = {};
@@ -144,7 +144,7 @@ function renderMap(animate){
     p.addEventListener('click', () => { pin({lines:[s]}); openStrand(s); });
   });
   // any-degree line
-  el('path', {d:`M${X.O+22},${oy.wider}` + bez(X.O+22, oy.wider, X.L5-80, yAny) + `L${X.T-11},${yAny}`, class:'line any', stroke:COLOURS.wider, 'stroke-width':5, 'data-s':'wider'}, gLines);
+  el('path', {d:`M${X.O+22},${oy.wider}` + bez(X.O+22, oy.wider, X.O+130, yAny) + `L${X.T-11},${yAny}`, class:'line any', stroke:COLOURS.wider, 'stroke-width':5, 'data-s':'wider'}, gLines);
   const anyLbl = el('text', {x:(X.L5 + X.L6S2)/2 + 40, y:yAny - 12, 'text-anchor':'middle', class:'anylbl'}, gLines);
   anyLbl.textContent = "Careers open to any degree: graduate schemes, armed forces, police and more. They don't depend on your electives.";
   // study abroad: an alternative to the Year 2 elective semester, not a stop on any line
