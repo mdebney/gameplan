@@ -23,6 +23,17 @@ const WHY = {
   therapy: "Sports therapists can practise with an accredited degree. Changing to physiotherapy needs a pre-registration master's.",
   analysis: "Most analyst roles ask for a degree, a portfolio and software skills. A master's can help with data science and research-heavy roles."
 };
+/* Transparency: routes that sit outside Hallam, said plainly and briefly */
+const BEYOND_HALLAM = {
+  psych: "After the master's, the supervised training stage (such as BPS QSEP Stage 2 or CASES SEPAR) is completed while working, not as a Hallam course.",
+  perf: "Accreditation such as CASES or UKSCA comes from supervised practice and assessment rather than a course. Specialist master's in areas like sport nutrition are offered at other universities.",
+  analysis: "Hallam does not run a dedicated performance analysis or sports engineering master's; some other universities do. Many analysts progress through experience, a portfolio and software skills instead.",
+  community: "Hallam does not run a dedicated physical activity and public health master's; some other universities do. MSc Public Health is the closest option here.",
+  coach: "Hallam does not run a sport coaching master's. For most coaches, governing body coaching awards and experience are the main route.",
+  teach: "Besides a university PGCE, you can train through school-based routes or a teacher degree apprenticeship.",
+  clinical: "Some clinical roles have their own professional registers with set training routes, not all of which run at Hallam. Check the professional body for your chosen role.",
+  therapy: "Sports therapists usually build on their degree with professional body CPD rather than a master's."
+};
 function stats(s){
   const J = (JD && JD.jobs || []).filter(j => j.s === s && j.ty !== 'volunteer' && j.st !== 'student');
   const n = J.filter(j => (j.ask || []).includes('Postgraduate study')).length;
@@ -49,7 +60,7 @@ function render(){
     const lv = line ? level(line) : null;
     const list = line ? coursesFor(line) : COURSES.slice().sort((a, b) => isSchool(b) - isSchool(a));
     const chips = `<div class="cn-lines" role="group" aria-label="Choose a career pathway"><button aria-pressed="${!line}" data-cl="">All pathways</button>${LINES.map(s => `<button aria-pressed="${line === s}" data-cl="${s}" style="--c:${COLOURS[s]}${line === s ? ';color:' + window.YR2.textOn(s) : ''}"><span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].name)}</button>`).join('')}</div>`;
-    const check = lv ? `<div class="cn-check cn-${lv.k}"><p class="cn-q">Do I need to change at ${esc(D.strands[line].name)}?</p><p class="cn-a">${esc(lv.label)}</p><p>${esc(lv.why)}</p>${lv.st.of ? `<p class="cn-data">${lv.st.n} of the ${lv.st.of} adverts we have found on this pathway asked for postgraduate study.</p>` : ''}</div>`
+    const check = lv ? `<div class="cn-check cn-${lv.k}"><p class="cn-q">Do I need to change at ${esc(D.strands[line].name)}?</p><p class="cn-a">${esc(lv.label)}</p><p>${esc(lv.why)}</p>${BEYOND_HALLAM[line] ? `<p class="cn-beyond"><b>Beyond Hallam:</b> ${esc(BEYOND_HALLAM[line])}</p>` : ''}${lv.st.of ? `<p class="cn-data">${lv.st.n} of the ${lv.st.of} adverts we have found on this pathway asked for postgraduate study.</p>` : ''}</div>`
       : `<div class="cn-overview">${LINES.map(s => { const l = level(s); return `<button class="cn-ov cn-${l.k}" data-cl="${s}" style="--c:${COLOURS[s]}"><span class="dot" style="background:${COLOURS[s]}"></span><b>${esc(D.strands[s].short || D.strands[s].name)}</b><span>${esc(l.short)}</span></button>`; }).join('')}</div>`;
     box.innerHTML = `${chips}${check}
       <h2 class="cn-h">Connections${line ? ' from ' + esc(D.strands[line].name) : ''}</h2>

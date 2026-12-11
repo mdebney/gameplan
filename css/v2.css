@@ -715,3 +715,4 @@ body.heroB .stats{margin-top:6px}
 .cn-ctab th,.cn-ctab td{border:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
 .cn-ctab thead th{background:var(--maroon);color:#fff}.cn-ctab ul{margin:0;padding-left:18px}
 .muted{color:var(--ink-2)}
+.cn-beyond{font-size:14px;border-top:1px dashed var(--rule);padding-top:8px;color:var(--ink-2)}
