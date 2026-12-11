@@ -605,7 +605,7 @@ body.screen .draftbar{display:none}
 
 /* ===== hero B preview: headline row, full-width board ===== */
 .top .brand b{white-space:nowrap}
-@media (max-width:1440px) and (min-width:861px){.top nav a{padding:8px 8px;font-size:14px}.search input{width:172px}}
+@media (max-width:1440px) and (min-width:861px){.top nav a{padding:8px 6px;font-size:13.5px}.search input{width:140px}}
 body.heroB .xhero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end;gap:20px 56px}
 body.heroB .xhero h1{max-width:none;font-size:clamp(40px,5.4vw,84px);margin:0}
 body.heroB .xhero-copy{display:contents}
@@ -716,3 +716,12 @@ body.heroB .stats{margin-top:6px}
 .cn-ctab thead th{background:var(--maroon);color:#fff}.cn-ctab ul{margin:0;padding-left:18px}
 .muted{color:var(--ink-2)}
 .cn-beyond{font-size:14px;border-top:1px dashed var(--rule);padding-top:8px;color:var(--ink-2)}
+/* Laptops: the full menu no longer fits on one line, so use the Menu button but keep search */
+@media (min-width:861px) and (max-width:1365px){
+  .menubtn{display:inline-block;margin-left:12px}
+  .top{flex-wrap:wrap}
+  .top nav{display:none;order:9;width:100%;flex-wrap:wrap;gap:4px;margin:8px 0 0}
+  .top nav.open{display:flex}
+  .top nav a{padding:10px 14px;font-size:15px;border-radius:10px}
+  .search{margin-left:auto}
+}

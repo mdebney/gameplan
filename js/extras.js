@@ -89,7 +89,7 @@ function openJob(j){
       ? `<li><b>Any electives can lead here.</b> What matters is depth in the subjects you would teach or work in, so choose the electives that interest you most. Employers often look for gaps in their own team's expertise, so adverts for the same role can differ.</li>`
       : `<li><b>Electives that can help.</b> ${fit.length ? fit.map(m => esc(window.YR.short(m))).join(', ') + ' build several of the skills in this advert. Other electives can lead here too.' : 'Many routes keep this open, so choose the electives that interest you most.'}</li>`;
     h += `${(j.qu || []).length ? `<li><b>Pack your kit bag.</b> Qualifications named in this advert: ${j.qu.map(esc).join(', ')}.</li>` : ''}<li><b>Collect the experience.</b> ${exp.length ? (s => s[0].toUpperCase() + s.slice(1))(exp.map(esc).join('; ')) + '.' : 'Placements, volunteering and part-time work in this area.'}</li>`;
-    h += `<li><b>${study ? 'Plan further study or registration.' : 'Keep developing.'}</b> ${study ? 'This role names a postgraduate qualification, registration or accreditation. <a href="next-steps.html" class="topp">See postgraduate options at Hallam</a>.' : 'Build your skills passport and look at the next step up on this line.'}</li>`;
+    h += `<li><b>${study ? 'Plan further study or registration.' : 'Keep developing.'}</b> ${study ? 'This role names a postgraduate qualification, registration or accreditation. <a href="next-steps.html" class="topp">See postgraduate study at Hallam</a>.' : 'Build your skills passport and look at the next step up on this line.'}</li>`;
     h += `</ol></div>`;
   }
   if(j.n) h += `<h3>How this fits a career</h3><p>${esc(j.n)}</p>`;

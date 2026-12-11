@@ -14,8 +14,8 @@ const DISCOUNT = (PG.schemes || []).find(s => /discount/.test(s.id));
    'need' entries are professional-registration facts; the rest come from what adverts ask for. */
 const NEED = {
   teach: "To teach in most state schools in England you need Qualified Teacher Status (QTS). A PGCE with QTS is the most common route; school-based and apprenticeship routes also exist. Coaching, school sport and further education roles do not always need it.",
-  psych: "To work as a registered sport and exercise psychologist you need a BPS-accredited master's, then further supervised training and HCPC registration. Welfare, safeguarding and player care roles usually do not.",
-  clinical: "Physiotherapy, occupational therapy, dietetics and nursing all need a pre-registration course before you can register and practise. Many clinical exercise and healthcare science support roles do not."
+  psych: "To work as a registered sport and exercise psychologist you need a master's in sport and exercise psychology, plus 'core psychology' knowledge (for example a BPS-accredited psychology degree or conversion course), then two to four years of supervised training before HCPC registration. Welfare, safeguarding and player care roles usually do not need this.",
+  clinical: "Physiotherapy, occupational therapy, dietetics and nursing all need a pre-registration course before you can register and practise. From 2027, registering as a clinical exercise physiologist will need an accredited master's in clinical exercise physiology. Many exercise referral and healthcare science support roles do not need further study."
 };
 const WHY = {
   research: "University lecturing and research roles usually ask for a PhD, or for you to be working towards one. Any of the master's courses can be a step towards research, through its research methods training and independent project. Technician and research assistant roles often ask for a degree or master's.",
@@ -25,14 +25,14 @@ const WHY = {
 };
 /* Transparency: routes that sit outside Hallam, said plainly and briefly */
 const BEYOND_HALLAM = {
-  psych: "After the master's, the supervised training stage (such as BPS QSEP Stage 2 or CASES SEPAR) is completed while working, not as a Hallam course.",
-  perf: "Accreditation such as CASES or UKSCA comes from supervised practice and assessment rather than a course. Specialist master's in areas like sport nutrition are offered at other universities.",
+  psych: "After the master's, the supervised training stage (CASES SEPAR, the BPS independent route or a professional doctorate) is completed while working, not as a Hallam course. If your degree did not include core psychology, you may also need a conversion course or module first.",
+  perf: "CASES Accreditation usually comes through CASES Supervised Experience (at least two years working with an accredited supervisor), and S&C coaches often add UKSCA accreditation. Sport nutritionists usually need a sport and exercise nutrition master's and SENr registration; that master's is offered at other universities, not Hallam.",
   analysis: "Hallam does not run a dedicated performance analysis or sports engineering master's; some other universities do. Many analysts progress through experience, a portfolio and software skills instead.",
   community: "Hallam does not run a dedicated physical activity and public health master's; some other universities do. MSc Public Health is the closest option here.",
   coach: "Hallam does not run a sport coaching master's. For most coaches, governing body coaching awards and experience are the main route.",
   teach: "Besides a university PGCE, you can train through school-based routes or a teacher degree apprenticeship.",
-  clinical: "Some clinical roles have their own professional registers with set training routes, not all of which run at Hallam. Check the professional body for your chosen role.",
-  therapy: "Sports therapists usually build on their degree with professional body CPD rather than a master's."
+  clinical: "The accredited clinical exercise physiology master's needed for AHCS registration is offered at other universities; Hallam does not currently list one. The route for experienced practitioners without it closes on 31 December 2026.",
+  therapy: "Sports therapists need a degree accredited by The Society of Sports Therapists, and pitch-side work usually needs a sport-specific pre-hospital care award (such as RFU PHICIS or the FA's ITMMiF). Sport science graduates can convert through a sports therapy master's at other universities."
 };
 function stats(s){
   const J = (JD && JD.jobs || []).filter(j => j.s === s && j.ty !== 'volunteer' && j.st !== 'student');
