@@ -59,7 +59,7 @@ for a in j['adverts']:
     summ = a.get('summary') or ''
     out.append({k: v for k, v in {
         't': a.get('title'), 'e': a.get('employer'), 'l': loc, 'r': region, 's': sid,
-        'st': a.get('stage') or 'early', 'ty': ('course' if re.search(r'\b(pgce|msc|ma|phd studentship)\b', (a.get('title') or ''), re.I) and not re.search(r'studentship|intern', (a.get('title') or ''), re.I) else (a.get('type') or 'job')),
+        'st': a.get('stage') or 'early', 'cs': {'starting':'early','building':'mid','leading':'lead','top':'top'}.get((a.get('careerStep') or '').lower(), ''), 'ty': ('course' if re.search(r'\b(pgce|msc|ma|phd studentship)\b', (a.get('title') or ''), re.I) and not re.search(r'studentship|intern', (a.get('title') or ''), re.I) else (a.get('type') or 'job')),
         'p': a.get('salary') or '', 'c': a.get('closes') or '', 'f': a.get('found') or '',
         'u': a.get('url') or '', 'pw': a.get('pathway') or '', 'sum': summ,
         'n': a.get('progressionNote') or '', 'rq': a.get('requirements') or None, 'de': a.get('desirable') or None,

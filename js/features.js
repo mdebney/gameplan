@@ -89,33 +89,35 @@ function parsePay(p){
   const v = [...p.matchAll(/£\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(k\b)?/gi)].map(m => parseFloat(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1)).filter(n => n >= 15000 && n <= 250000);
   return v.length ? [Math.min(...v), Math.max(...v)] : null;
 }
+const MINPAY = 5;
+const randomLine = () => { const ok = LINES.filter(l => l !== 'wider' && payData(l).filter(x => x.n >= MINPAY && x.lo).length >= 3); const pool = ok.length ? ok : ORDER; return pool[Math.floor(Math.random() * pool.length)]; };
 const med = a => { if(!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
 const TOPJOB = /\b(head of|director|chief|ceo|professor|principal|general manager|national lead)\b/i;
 const STEPS = [['early', 'Starting out'], ['mid', 'Building experience'], ['lead', 'Leading'], ['top', 'Top jobs']];
 const LEADJOB = /\b(senior|lead|manager|coordinator lead)\b/i;
-const stepOfJob = j => (TOPJOB.test(j.t) && j.st !== 'early' && j.st !== 'student') ? 'top' : j.st === 'senior' ? 'lead' : (j.st === 'mid' && LEADJOB.test(j.t)) ? 'lead' : j.st;
+const stepOfJob = j => j.cs ? j.cs : (TOPJOB.test(j.t) && j.st !== 'early' && j.st !== 'student') ? 'top' : j.st === 'senior' ? 'lead' : (j.st === 'mid' && LEADJOB.test(j.t)) ? 'lead' : j.st;
 const stepOfRole = r => r.lvl === 'entry' ? 'early' : r.lvl === 'early-career' ? 'mid' : r.lvl === 'senior' ? (TOPJOB.test(r.t) ? 'top' : 'lead') : '';
 function payData(s){
   const lineJobs = J.filter(j => j.s === s && j.st !== 'student');
   return STEPS.map(([st, label]) => {
     const jobsHere = lineJobs.filter(j => stepOfJob(j) === st);
-    const fromJobs = jobsHere.map(j => ({j, v: parsePay(j.p)})).filter(x => x.v);
-    const fromRoles = D.roles.filter(r => r.strand === s && stepOfRole(r) === st && r.sal && r.sal.lo > 1000).map(r => [r.sal.lo, r.sal.hi || r.sal.lo]);
+    const fromJobs = jobsHere.map(j => ({j, v: parsePay(j.p)})).filter(x => x.v && x.v[1] <= x.v[0] * 2.2);
+    const fromRoles = D.roles.filter(r => r.strand === s && stepOfRole(r) === st && r.sal && r.sal.lo > 1000 && !/self.?employed|freelance|private/i.test(r.t) && !(r.sal.hi && r.sal.hi > r.sal.lo * 2.2)).map(r => [r.sal.lo, r.sal.hi || r.sal.lo]);
     const all = [...fromJobs.map(x => x.v), ...fromRoles];
     return {st, label, n: all.length, count: jobsHere.length, share: lineJobs.length ? jobsHere.length / lineJobs.length : 0, lo: med(all.map(x => x[0])), hi: med(all.map(x => x[1])), max: all.length ? Math.max(...all.map(x => x[1])) : null,
       ex: (fromJobs.length ? fromJobs.sort((a, b) => b.v[1] - a.v[1]).map(x => x.j) : jobsHere).slice(0, 3)};
   });
 }
-let payLine = (() => { const l = new URLSearchParams(location.search).get('line'); return (l && D.strands[l]) ? l : (window.YR2.quizTops()[0] || 'perf'); })();
+let payLine = (() => { const l = new URLSearchParams(location.search).get('line'); return (l && D.strands[l]) ? l : (window.YR2.quizTops()[0] || randomLine()); })();
 function renderPay(){
   const box = $('#payladder'); if(!box) return;
   $('#paylines').innerHTML = LINES.map(s => `<button aria-pressed="${s === payLine}" data-l="${s}" style="--c:${COLOURS[s]}"><span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].name)}</button>`).join('');
   $('#paylines').querySelectorAll('button').forEach(b => b.onclick = () => { payLine = b.dataset.l; renderPay(); });
   const d = payData(payLine), c = COLOURS[payLine];
-  const top = Math.max(60000, ...d.filter(x => x.n >= 3 && x.hi).map(x => x.hi));
+  const top = Math.max(60000, ...d.filter(x => x.n >= MINPAY && x.hi).map(x => x.hi));
   box.style.setProperty('--c', c);
   box.innerHTML = d.map((x, i) => {
-    const ok = x.n >= 3 && x.lo;
+    const ok = x.n >= MINPAY && x.lo;
     const hPct = ok ? Math.max(14, Math.min(100, x.hi / top * 100)) : 12;
     const range = ok ? (Math.round(x.lo/1000) === Math.round(x.hi/1000) ? k(x.lo) : `${k(x.lo)}–${k(x.hi)}`) : 'Not enough data yet';
     return `<div class="step" style="--h:${hPct}%;--d:${i * 140}ms">
@@ -402,7 +404,7 @@ function renderGuide(){
 function renderTeasers(){
   if(!$('#tzMap')) return;
   drawMap('#tzMap', 'uk', J, null, true);
-  const s = window.YR2.quizTops()[0] || 'perf', d = payData(s), ok = x => x.n >= 3 && x.lo;
+  const s = window.YR2.quizTops()[0] || randomLine(), d = payData(s), ok = x => x.n >= MINPAY && x.lo;
   const top = Math.max(60000, ...d.filter(ok).map(x => x.hi));
   $('#tzPay').innerHTML = `<span class="mini-ladder" style="--c:${COLOURS[s]}">${d.map(x => ok(x) ? `<span class="ml" style="--h:${Math.max(14, x.hi / top * 100)}%"><em>${k(x.hi)}</em><small>${esc(x.label.split(' ')[0])}</small></span>` : `<span class="ml tbc" style="--h:14%"><em>More soon</em><small>${esc(x.label.split(' ')[0])}</small></span>`).join('')}</span>`;
   $('#tzPayCap').textContent = `${D.strands[s].name}: pay from starting out to the top jobs`;

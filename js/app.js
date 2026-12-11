@@ -96,8 +96,8 @@ function renderMap(animate){
   const svg = $('#map'); svg.innerHTML = ''; svg.classList.remove('focus');
   const {lines, path, cols, tOrder} = layout();
   const n = tOrder.length + 1; // + any-degree terminus
-  const termGap = 62, extra = 96, height = TOP + n*termGap + 30 + extra;
-  svg.setAttribute('viewBox', `0 0 1500 ${height}`);
+  const termGap = 50, extra = 90, height = TOP + n*termGap + 30 + extra;
+  svg.setAttribute("viewBox", `0 0 1560 ${height}`);
   const bottom = height - 40 - extra;
 
   // column headers
