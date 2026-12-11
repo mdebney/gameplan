@@ -188,20 +188,21 @@ const Q = [
     ['Pitch-side, ready to treat any injuries', {therapy:2, perf:1}],
     ['In the gym, coaching someone through a workout', {fitness:2, coach:1}],
     ['Behind a laptop with match video or data', {analysis:2, research:1}],
-    ['Running an event, from the gates to the scoreboard', {business:2, community:1}],
+    ['Running an event, from the gates to the scoreboard', {business:2, develop:1}],
     ['Coaching a team or a group of young players', {coach:2, teach:1}],
     ['Leading a community walk or a local health project', {community:2, clinical:1}]]},
   {q:'Which would make your day?', a:[
     ['An athlete back playing after an injury', {therapy:2, clinical:1}],
     ['A personal best after a training block you designed', {perf:2, coach:1}],
     ['A pupil who hated PE finally enjoying it', {teach:2, psych:1}],
-    ['Landing a big sponsor or selling out a venue', {business:2, wider:1}],
+    ['Landing a big sponsor or selling out a venue', {commercial:2, business:1}],
     ['Spotting a pattern in the data that nobody else saw', {analysis:2, research:1}],
+    ['A local club growing because of your work', {develop:2, coach:1}],
     ['Someone telling you that you helped them through a tough time', {psych:2, community:1}]]},
   {q:'Pick your favourite tool.', a:[
     ['Heart rate monitor, force plate or lactate analyser', {perf:2, research:1}],
     ['Treatment couch and strapping tape', {therapy:2, fitness:1}],
-    ['Laptop, video and spreadsheets', {analysis:2, business:1}],
+    ['Laptop, video and spreadsheets', {analysis:2, commercial:1}],
     ['Whistle, cones and a session plan', {coach:2, teach:1}],
     ['A good conversation', {psych:2, clinical:1}],
     ['A research question and a stack of journal articles', {research:2, perf:1}]]},
@@ -211,12 +212,12 @@ const Q = [
     ['Patients and people living with a health condition', {clinical:2, therapy:1}],
     ['Gym members and personal training clients', {fitness:2, community:1}],
     ['Communities where fewer people are active', {community:2, clinical:1}],
-    ['Fans, brands and businesses', {business:2, analysis:1}]]},
+    ['Fans, brands and businesses', {commercial:2, business:1}]]},
   {q:'Which subject do you enjoy most?', a:[
     ['Biology, anatomy or physiology', {perf:2, clinical:1}],
     ['Maths, computing or physics', {analysis:2, research:1}],
     ['Psychology or sociology', {psych:2, community:1}],
-    ['Business, media or economics', {business:2, wider:1}],
+    ['Business, media or economics', {commercial:2, business:1}],
     ['Practical PE and leading sessions', {coach:2, teach:1}],
     ['Health and social care', {clinical:2, fitness:1}]]},
   {q:'How do you like to work?', a:[
@@ -225,18 +226,19 @@ const Q = [
     ['Behind the scenes, organising everything', {business:2, wider:1}],
     ['Asking questions and finding the answers', {research:2, analysis:1}],
     ['In a team, under pressure, where every detail counts', {wider:2, perf:1}],
-    ['Out and about, meeting people where they are', {community:2, psych:1}]]},
+    ['Out and about, meeting people where they are', {develop:2, community:1}]]},
   {q:'In ten years, you are…', a:[
     ['Running my own fitness or coaching business', {fitness:2, business:1}],
     ['Head of performance at a club or national team', {perf:2, analysis:1}],
     ['Researching or lecturing at a university', {research:2, psych:1}],
     ['Head of PE or leading a school', {teach:2, coach:1}],
     ['A senior clinician or healthcare scientist in the NHS', {clinical:2, therapy:1}],
-    ['Leading a team in the forces, police or on a graduate scheme', {wider:2, business:1}]]}
+    ['Leading a team in the forces, police or on a graduate scheme', {wider:2, business:1}],
+    ['Running a stadium, venue or major event', {business:2, commercial:1}]]}
 ];
 // Each pathway's score is scaled by how many points it could possibly get, so pathways that appear
 // in fewer answers are not disadvantaged. Checked by simulating every answer combination: each pathway
-// comes out top for 7-12% of combinations, and answering 4 of 7 questions consistently picks it 83% of the time.
+// comes out top for 5-10% of combinations (13 lines plus Open to any degree), and answering the matching option every time always picks it.
 const QMAX = {}; Q.forEach(q => q.a.forEach(a => Object.keys(a[1]).forEach(k => QMAX[k] = 0)));
 Object.keys(QMAX).forEach(k => QMAX[k] = Q.reduce((t, q) => t + Math.max(0, ...q.a.map(a => a[1][k] || 0)), 0));
 const qFit = (k, v) => v / Math.pow(QMAX[k] || 1, 0.75);

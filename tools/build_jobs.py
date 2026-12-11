@@ -7,6 +7,22 @@ j = json.load(open(src))
 s = open(os.path.join(ROOT, 'data/data.js')).read()
 D = json.loads(s[s.index('{'):s.rindex('}')+1])
 name2id = {v['name']: k for k, v in D['strands'].items()}
+# Older records use the 12 original pathway names; map them to the 13 agreed lines (Dec 2026).
+OLD = {'Performance science & S&C': 'perf', 'Analysis, data & sports tech': 'analysis', 'Clinical exercise & health': 'clinical',
+       'Sports therapy & rehab': 'therapy', 'Physical activity & public health': 'community', 'PE & education': 'teach',
+       'Coaching & talent': 'coach', 'Athlete wellbeing & psychology': 'psych', 'Sport business, events & media': 'business',
+       'Fitness & enterprise': 'fitness', 'Research & academia': 'research', 'Open to any degree': 'wider'}
+def strand_id(a):
+    txt = ' '.join([a.get('title') or '', a.get('pathway') or '']).lower()
+    sid = name2id.get(a.get('strand')) or OLD.get(a.get('strand'), 'wider')
+    if sid == 'business' and re.search(r'marketing|media|commercial|partnership|sponsor|sales|brand|content|journalis|broadcast|agency|agent|ticket|fan engagement|communications|\bpr\b', txt): sid = 'commercial'
+    if sid == 'community' and re.search(r'sport development|sports development|participation|club|community sport|foundation|community trust|sport for (development|change|good)|engagement officer|school games|inclusion', txt): sid = 'develop'
+    if sid in ('teach', 'research') and re.search(r'lecturer|professor|universit|higher education|academic tutor|teaching fellow', txt) and not re.search(r'\bfe\b|college|further education', txt): sid = 'research'
+    if sid == 'research' and re.search(r'\bfe\b|college lecturer|further education', txt): sid = 'teach'
+    if sid in ('fitness',) and re.search(r'manager|director|general manager', txt) and not re.search(r'personal train|instructor', txt): sid = 'business'
+    if re.search(r'referee|umpire|officiat|match official', txt): sid = 'coach'
+    if re.search(r'swim(ming)? teacher|lifeguard|swim instructor|aquatics', txt) and sid in ('fitness','coach','wider','business'): sid = 'fitness'
+    return sid
 LOCAL = re.compile(r'sheffield|rotherham|barnsley|doncaster|south yorkshire', re.I)
 WORLD = re.compile(r'\(international|; international|international[,)]|\busa\b|united states|australia|new zealand|canada|ireland|dublin|qatar|dubai|uae|singapore|switzerland|germany|france|spain|netherlands|hong kong|saudi|japan|india|europe\b|norway|sweden|denmark|italy', re.I)
 NI = re.compile(r'belfast|northern ireland', re.I)
@@ -39,7 +55,7 @@ for a in j['adverts']:
     if LOCAL.search(loc): region = 'local'
     elif WORLD.search(loc) and not NI.search(loc): region = 'world'
     else: region = 'uk'
-    sid = name2id.get(a.get('strand'), 'wider')
+    sid = strand_id(a)
     summ = a.get('summary') or ''
     out.append({k: v for k, v in {
         't': a.get('title'), 'e': a.get('employer'), 'l': loc, 'r': region, 's': sid,
