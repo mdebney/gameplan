@@ -24,6 +24,7 @@ POP = [
  ('Patients and people with health conditions', r'patient|\bnhs\b|clinical|hospital|cardiac|pulmonary|cancer|long.?term condition|exercise referral|healthcare|inpatient|mental health|diabetes|rehabilitation service'),
  ('Older adults', r'older (adult|people)|falls prevention|ageing|aging|later life|over 50|over 60|frailty'),
  ('Disabled people and para athletes', r'disab|para(lympic)? |para-|\bsend\b|special educational|wheelchair|inclusive sport|learning disabilit|deaf|visually impaired|blind'),
+ ('Women and girls', r"women'?s|girls|female|this girl can|lionesses|wsl\\b|netball"),
  ('Communities and the public', r'communit|public health|inactive|participation|active partnership|social prescrib|local authority|council|residents|underserved|deprived'),
  ('Gym members and clients', r'\bgym\b|fitness|personal train|leisure centre|health club|members'),
  ('Military, emergency services and workplaces', r'military|\barmy\b|royal navy|royal air force|\braf\b|defen[cs]e|police|fire service|firefight|occupational|workplace|offshore|armed forces|ambulance'),
