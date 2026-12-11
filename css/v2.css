@@ -665,3 +665,8 @@ body.heroB .stats{margin-top:6px}
 .jfilters .flabel{color:#fff;font-weight:700;margin:12px 0 4px;font-size:14px}
 .board-from{white-space:nowrap}@media (max-width:620px){.board-top{flex-wrap:wrap}.board-from{order:5;flex-basis:100%;margin-top:2px}}
 .ml.tbc small{color:#fff}
+
+.revpick{margin:8px 0 18px}.revpick h4{margin:0 0 2px}.revpick li{margin:4px 0}.revpick input{accent-color:var(--maroon)}
+.ppmsg{font-weight:600;color:var(--maroon);min-height:1em}
+.pp-note{background:#fbf3f6;border-left:4px solid var(--maroon);padding:10px 14px;font-size:14px;margin:8px 0 16px}
+.radar .rp.prev{fill:none!important}

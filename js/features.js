@@ -161,7 +161,7 @@ function radarSVG(series){
     const [lx, ly] = pt(i, 1.12), anchor = Math.abs(lx - cx) < 12 ? 'middle' : lx > cx ? 'start' : 'end';
     const words = s.split(' '), lines = []; words.forEach(w => { const l = lines[lines.length-1]; if(l && (l + ' ' + w).length <= 14) lines[lines.length-1] = l + ' ' + w; else lines.push(w); });
     g += `<text class="rl" x="${lx}" y="${ly - (lines.length - 1) * 6}" text-anchor="${anchor}">${lines.map((l, k) => `<tspan x="${lx}" dy="${k ? 12 : 0}">${esc(l)}</tspan>`).join('')}</text>`; });
-  series.forEach(sr => { g += `<polygon class="rp ${sr.cls || ''}" style="--c:${sr.c}" points="${SKILLS.map((s, i) => pt(i, Math.max(0.02, sr.v[s] || 0)).join(',')).join(' ')}"/>`; });
+  series.forEach(sr => { g += `<polygon class="rp ${sr.cls || ''}" style="--c:${sr.c}${sr.dash ? ';stroke:' + sr.c + ';stroke-dasharray:' + sr.dash : ''}" points="${SKILLS.map((s, i) => pt(i, Math.max(0.02, sr.v[s] || 0)).join(',')).join(' ')}"/>`; });
   return `<svg viewBox="0 0 520 440" class="radar" role="img" aria-label="Radar chart comparing your skills with your chosen career pathways">${g}</svg>`;
 }
 function renderPassport(){
@@ -171,14 +171,18 @@ function renderPassport(){
   const lineSel = `<select id="ppline"><option value="">Choose a career pathway</option>${LINES.map(s => `<option value="${s}" ${pp.line === s ? 'selected' : ''}>${esc(D.strands[s].name)}</option>`).join('')}</select>`;
   // radar: the student's ratings against the skills profile of up to two career pathways (from real adverts)
   const mine = Object.fromEntries(SKILLS.map(s => [s, pp.skills[s] !== undefined ? (pp.skills[s] + 1) / 5 : 0]));
-  const last = pp.checkins.length ? pp.checkins[pp.checkins.length - 1].skills || {} : null;
+  const REV = [['#3d2a35','7 4'],['#8a7280','2 4'],['#b38a00','10 4 2 4'],['#1f5fa8','4 3']];
+  if(!Array.isArray(window.ppShow)) window.ppShow = pp.checkins.length ? [pp.checkins.length - 1] : [];
+  window.ppShow = window.ppShow.filter(i => i < pp.checkins.length).slice(-4);
+  const shown = window.ppShow.map((i, k) => ({i, c: pp.checkins[i], col: REV[k][0], dash: REV[k][1]}));
+  const revName = c => (c.label ? c.label[0].toUpperCase() + c.label.slice(1) : 'Review') + ' (' + fmtDate(c.d) + ')';
   const lines = [pp.line, pp.line2].filter((s, i, a) => s && a.indexOf(s) === i);
   const profs = Object.fromEntries(lines.map(s => [s, lineProfile(s)]));
   const series = lines.map(s => ({c: COLOURS[s], v: profs[s].norm, cls:'line'}));
-  if(last && Object.keys(last).length) series.push({c:'#9a8590', v: Object.fromEntries(SKILLS.map(s => [s, last[s] !== undefined ? (last[s] + 1) / 5 : 0])), cls:'prev'});
   series.push({c:'#672146', v: mine, cls:'me'});
+  shown.forEach(r => { const sk = r.c.skills || {}; series.push({c: r.col, dash: r.dash, v: Object.fromEntries(SKILLS.map(s => [s, sk[s] !== undefined ? (sk[s] + 1) / 5 : 0])), cls:'prev'}); });
   const rated = Object.keys(pp.skills).length;
-  const key = `<ul class="rkey"><li><span class="sw me"></span>You now</li>${last ? '<li><span class="sw prev"></span>Your last season review</li>' : ''}${lines.map(s => `<li><span class="sw" style="--c:${COLOURS[s]}"></span>${esc(D.strands[s].name)}: what adverts ask for</li>`).join('')}</ul>`;
+  const key = `<ul class="rkey"><li><span class="sw me"></span>You now</li>${shown.map(r => `<li><span class="sw prev" style="border-color:${r.col}"></span>${esc(revName(r.c))}</li>`).join('')}${lines.map(s => `<li><span class="sw" style="--c:${COLOURS[s]}"></span>${esc(D.strands[s].name)}: what adverts ask for</li>`).join('')}</ul>`;
   // which lines your current skills already suit
   let best = '';
   if(rated >= 4){
@@ -211,7 +215,7 @@ function renderPassport(){
     <div class="pp-pages">
       ${STAMPS.map(([g, items]) => `<h3>${g}</h3><div class="stamps">${items.map((it, i) => { const on = pp.stamps[it]; const rot = ((it.length * 37) % 15) - 7;
         return `<button class="stamp${on ? ' on' : ''}" aria-pressed="${!!on}" data-st="${esc(it)}" style="--rot:${rot}deg"><span class="ring"><span class="lbl">${esc(it)}</span>${on ? `<span class="date">${esc(fmtDate(on))}</span>` : ''}</span></button>`; }).join('')}</div>`).join('')}
-      <h3>Your skills shape</h3>${radar}${best}${plan}
+      <h3>Your skills shape</h3>${radar}${pp.checkins.length ? `<div class="revpick"><h4>Compare with your season reviews</h4><p class="gfnote">Tick up to four reviews to show them on the chart as outlines.</p><ul class="checkins">${pp.checkins.map((c, i) => ({c, i})).reverse().map(({c, i}) => `<li><label><input type="checkbox" data-rv="${i}" ${window.ppShow.includes(i) ? 'checked' : ''}> <b>${esc(revName(c))}</b></label> ${c.stamps} stamps · skills average ${(c.avg + 1).toFixed(1)} out of 5${c.line ? ` · aiming for ${esc(D.strands[c.line] ? D.strands[c.line].name : c.line)}` : ''} <button class="linkbtn" data-rvdel="${i}" aria-label="Delete ${esc(revName(c))}">Delete</button></li>`).join('')}</ul></div>` : ''}${best}${plan}
       <h3>Rate your skills right now</h3>
       <ol class="lvkey">${LEVEL.map((l, i) => `<li><b>${i + 1} ${l}</b><span>${LEVEL_DESC[i]}</span></li>`).join('')}</ol>
       <div class="skills">${SKILLS.map(sk => `<div class="sk"><span>${esc(sk)}</span><div class="lv" role="group" aria-label="${esc(sk)}">${LEVEL.map((l, i) => `<button aria-pressed="${pp.skills[sk] === i}" data-sk="${esc(sk)}" data-lv="${i}" title="${i + 1}: ${l}. ${LEVEL_DESC[i]}"><b>${i + 1}</b><span class="w"> ${l}</span></button>`).join('')}</div></div>`).join('')}</div>
@@ -222,10 +226,12 @@ function renderPassport(){
         <label class="btn ghost" for="ppup">Open a passport file</label><input type="file" id="ppup" accept=".json,application/json" hidden>
         <button class="linkbtn" id="ppclear">Clear my passport from this device</button>
       </div>
+      <p class="ppmsg" role="status" aria-live="polite">${window.ppMsg ? esc(window.ppMsg) : ''}</p>
+      <div class="pp-note"><b>Where is my passport kept?</b> Only in this web browser on this device. It saves automatically as you go, and nothing is sent to Sheffield Hallam or anyone else. It will be lost if you clear your browser data, use a shared or private-browsing computer, or switch device. To keep it safe, use <b>Download my passport file</b> now and then, and <b>Open a passport file</b> to carry on from any device.</div>
       ${leads}
       <p><button class="btn ghost" id="ppprint">Print or save as PDF</button></p>
-      <p class="pp-note">Your passport is saved on this device and in the file you download. Nothing is sent to the University. Open your file again any time, on any device, to carry on.</p>
-      ${pp.checkins.length ? `<h3>Your season reviews</h3><ol class="checkins">${pp.checkins.slice().reverse().map(c => `<li><b>${esc(c.label ? c.label[0].toUpperCase() + c.label.slice(1) : 'Check-in')}</b> (${esc(fmtDate(c.d))}) ${c.stamps} stamps · skills average ${(c.avg + 1).toFixed(1)} out of 5${c.line ? ` · aiming for ${esc(D.strands[c.line] ? D.strands[c.line].name : c.line)}` : ''}</li>`).join('')}</ol>` : ''}
+      
+      
     </div>
   </div>`;
   $('#ppname').oninput = e => { pp.name = e.target.value.slice(0, 40); savePP(); };
@@ -237,7 +243,10 @@ function renderPassport(){
     const nb = box.querySelector(`.stamp[data-st="${CSS.escape(it)}"]`); if(nb && pp.stamps[it] && !reduce) nb.classList.add('thud'); if(nb) nb.focus(); });
   box.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { pp.skills[b.dataset.sk] = +b.dataset.lv; savePP(); renderPassport(); });
   $('#ppcheck').onclick = () => { const vals = SKILLS.map(s => pp.skills[s]).filter(v => v !== undefined);
-    pp.checkins.push({label: $('#ppseason').value, d: new Date().toISOString().slice(0, 10), stamps: Object.keys(pp.stamps).length, avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0, line: pp.line, skills: {...pp.skills}}); savePP(); renderPassport(); };
+    pp.checkins.push({label: $('#ppseason').value, d: new Date().toISOString().slice(0, 10), stamps: Object.keys(pp.stamps).length, avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0, line: pp.line, skills: {...pp.skills}}); savePP();
+    const n = pp.checkins.length; window.ppShow = n > 1 ? [n - 2] : []; window.ppMsg = `Saved your ${$('#ppseason').value} in this browser. Your previous review is now shown on the chart. Download your passport file to keep a copy.`; renderPassport(); window.ppMsg = ''; };
+  box.querySelectorAll('[data-rv]').forEach(b => b.onchange = () => { const i = +b.dataset.rv; window.ppShow = b.checked ? [...window.ppShow, i].slice(-4) : window.ppShow.filter(x => x !== i); renderPassport(); });
+  box.querySelectorAll('[data-rvdel]').forEach(b => b.onclick = () => { if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to delete'; return; } const i = +b.dataset.rvdel; pp.checkins.splice(i, 1); window.ppShow = window.ppShow.filter(x => x !== i).map(x => x > i ? x - 1 : x); savePP(); renderPassport(); });
   $('#ppdown').onclick = () => { const blob = new Blob([JSON.stringify(pp, null, 1)], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `game-plan-passport-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   $('#ppup').onchange = e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { try{ const d = JSON.parse(r.result); if(!d || typeof d.stamps !== 'object') throw 0; pp = {v: d.v || 1, name:String(d.name || '').slice(0, 40), line: LINES.includes(d.line) ? d.line : '', line2: LINES.includes(d.line2) ? d.line2 : '', stamps:d.stamps || {}, skills:d.skills || {}, checkins:Array.isArray(d.checkins) ? d.checkins : []}; savePP(); renderPassport(); }catch(err){ alertBox('That file is not a Game Plan passport. Choose the .json file you downloaded from this page.'); } }; r.readAsText(f); };
 }
