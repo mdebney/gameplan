@@ -22,6 +22,7 @@ POP = [
  ('Children and young people', r'school|pupil|child|young people|youth|junior|physical education|\bpe teacher|academy players|under-?\d\d|\bu\d\d'),
  ('Students in further and higher education', r'universit|college|undergraduate|postgraduate|students?\b(?! placement)|lecturer|higher education|further education'),
  ('Patients and people with health conditions', r'patient|\bnhs\b|clinical|hospital|cardiac|pulmonary|cancer|long.?term condition|exercise referral|healthcare|inpatient|mental health|diabetes|rehabilitation service'),
+ ('Pregnant women and new parents', r'antenatal|postnatal|pre.?natal|post.?natal|pregnan|perinatal|new (mums|mothers|parents)|maternity (exercise|fitness)'),
  ('Older adults', r'older (adult|people)|falls prevention|ageing|aging|later life|over 50|over 60|frailty'),
  ('Disabled people and para athletes', r'disab|para(lympic)? |para-|\bsend\b|special educational|wheelchair|inclusive sport|learning disabilit|deaf|visually impaired|blind'),
  ('Women and girls', r"women'?s|girls|female|this girl can|lionesses|wsl\\b|netball"),
@@ -96,7 +97,8 @@ def extras(a):
     ct = []
     for name, rx in [('Permanent', r'permanent'), ('Fixed term', r'fixed.?term|temporary|maternity|secondment|\d+ months?'),
                      ('Full time', r'full.?time'), ('Part time', r'part.?time|\d{1,2}(\.\d)? hours'),
-                     ('Casual or seasonal', r'casual|seasonal|sessional|zero.?hours|freelance|bank\b|summer')]:
+                     ('Casual or seasonal', r'casual|seasonal|sessional|zero.?hours|bank\b|summer'),
+                     ('Self-employed or freelance', r'self.?employ|freelance|own business|contractor|day rate')]:
         if re.search(rx, co): ct.append(name)
     req = ' '.join(a.get('requirements') or []).lower()
     allq = ' '.join((a.get('requirements') or []) + (a.get('qualifications') or [])).lower()

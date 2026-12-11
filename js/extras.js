@@ -7,7 +7,7 @@ const J = (window.JOBS_DATA || {jobs: []}).jobs;
 const $ = s => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const today = new Date().toISOString().slice(0, 10);
-const CODE = {perf:'S&C', analysis:'DATA', clinical:'CLINIC', therapy:'REHAB', community:'ACTIVE', teach:'PE', coach:'COACH', psych:'MIND', business:'BIZ', fitness:'FIT', research:'LAB', wider:'ANY'};
+const CODE = {perf:'S&C', analysis:'DATA', clinical:'CLINIC', therapy:'REHAB', community:'ACTIVE', teach:'PE', coach:'COACH', psych:'MIND', business:'BIZ', fitness:'FIT', research:'LAB', wider:'ANY', develop:'CLUB', commercial:'MEDIA'};
 const STAGE = {student:'Student', early:'Starting out', mid:'Building', senior:'Leading'};
 const REGION = {local:'Sheffield & South Yorkshire', uk:'UK', world:'Outside the UK'};
 /* Skills shared by job adverts and the skills passport. Module links are a draft for module leaders to check. */
@@ -273,16 +273,17 @@ if($('#quizBody')) renderQ();
 
 /* ---------- tickets ---------- */
 const F = {region:'local', line:'', stage:'', fresh:false, disc:'', pop:'', area:'', ty:'', pay:'', ct:'', ask:'', full:false, q:'', sort:''};
-const TYPES = [['job','Jobs'],['graduate-scheme','Graduate schemes'],['internship','Internships'],['placement','Placements'],['sandwich','Placement years'],['volunteer','Volunteering'],['course','Courses']];
+const TYPES = [['job','Jobs'],['graduate-scheme','Graduate schemes'],['internship','Internships'],['placement','Placements'],['sandwich','Placement years'],['volunteer','Volunteering'],['self','Self-employed or freelance'],['course','Courses']];
 const PAYS = ['Paid','Expenses only','Voluntary','Not stated'];
-const CTS = ['Permanent','Fixed term','Full time','Part time','Casual or seasonal'];
+const CTS = ['Permanent','Fixed term','Full time','Part time','Casual or seasonal','Self-employed or freelance'];
+const isTy = (j, v) => v === 'self' ? (j.ct || []).includes('Self-employed or freelance') : j.ty === v;
 const ASKS = ['Any degree','Sport-related degree','Postgraduate study','Professional registration','Award or certificate'];
 const AREAS = ['Coaching','Schools and PE','Further and higher education','Sport science','Sports medicine and therapy','Performance analysis and data','Sports technology and engineering','Health and physical activity','Welfare and safeguarding','Sport development and community','Outdoor and adventure','Fitness and leisure','Officiating','Events, facilities and operations','Marketing, media and communications','Commercial and partnerships','Management and leadership','Research'];
 const DISCS = ['Biomechanics','Nutrition','Physiology','Psychology','Strength and conditioning'];
-const POPS = ['Elite and professional athletes','Club and grassroots players','Children and young people','Students in further and higher education','Patients and people with health conditions','Older adults','Disabled people and para athletes','Women and girls','Communities and the public','Gym members and clients','Military, emergency services and workplaces','Fans, customers and partners'];
+const POPS = ['Elite and professional athletes','Club and grassroots players','Children and young people','Students in further and higher education','Patients and people with health conditions','Pregnant women and new parents','Older adults','Disabled people and para athletes','Women and girls','Communities and the public','Gym members and clients','Military, emergency services and workplaces','Fans, customers and partners'];
 let shown = 12;
 function filtered(){
-  return J.filter(j => (F.region === 'all' || j.r === F.region || (F.region === 'uk' && j.r === 'local')) && (!F.line || j.s === F.line) && (!F.stage || j.st === F.stage) && (!F.fresh || isNew(j)) && (!F.area || (j.ar || []).includes(F.area)) && (!F.ty || j.ty === F.ty) && (!F.pay || j.pay === F.pay) && (!F.ct || (j.ct || []).includes(F.ct)) && (!F.ask || (j.ask || []).includes(F.ask)) && (!F.full || !isKeyOnly(j)) && (!F.q || [j.t, j.e, j.l, j.sum, j.pw].join(' ').toLowerCase().includes(F.q)) && (!F.disc || (j.ds || []).includes(F.disc)) && (!F.pop || (j.po || []).includes(F.pop)))
+  return J.filter(j => (F.region === 'all' || j.r === F.region || (F.region === 'uk' && j.r === 'local')) && (!F.line || j.s === F.line) && (!F.stage || j.st === F.stage) && (!F.fresh || isNew(j)) && (!F.area || (j.ar || []).includes(F.area)) && (!F.ty || isTy(j, F.ty)) && (!F.pay || j.pay === F.pay) && (!F.ct || (j.ct || []).includes(F.ct)) && (!F.ask || (j.ask || []).includes(F.ask)) && (!F.full || !isKeyOnly(j)) && (!F.q || [j.t, j.e, j.l, j.sum, j.pw].join(' ').toLowerCase().includes(F.q)) && (!F.disc || (j.ds || []).includes(F.disc)) && (!F.pop || (j.po || []).includes(F.pop)))
     .sort((a, b) => F.sort === 'new' ? ((b.f || '') > (a.f || '') ? 1 : (b.f || '') < (a.f || '') ? -1 : 0) : ((isOpen(b) - isOpen(a)) || ((a.c || '9999') < (b.c || '9999') ? -1 : 1)));
 }
 let jbarBound = false;
@@ -314,7 +315,7 @@ function renderFilters(){
     $('#fDisc').querySelectorAll('button').forEach(b => b.onclick = () => { F.disc = b.dataset.d; shown = 12; renderFilters(); renderTickets(); });
     $('#fPop').querySelectorAll('button').forEach(b => b.onclick = () => { F.pop = b.dataset.p; shown = 12; renderFilters(); renderTickets(); });
     const seg = (id, key, items, attr) => { $(id).innerHTML = `<button aria-pressed="${!F[key]}" data-v="">Any</button>` + items.map(([v, t]) => `<button aria-pressed="${F[key] === v}" data-v="${esc(v)}">${esc(t)} <small>${J.filter(attr(v)).length}</small></button>`).join(''); $(id).querySelectorAll('button').forEach(b => b.onclick = () => { F[key] = b.dataset.v; shown = 12; renderFilters(); renderTickets(); }); };
-    seg('#fType', 'ty', TYPES, v => j => j.ty === v);
+    seg('#fType', 'ty', TYPES, v => j => isTy(j, v));
     seg('#fPay', 'pay', PAYS.map(x => [x, x]), v => j => j.pay === v);
     seg('#fCt', 'ct', CTS.map(x => [x, x]), v => j => (j.ct || []).includes(v));
     seg('#fAsk', 'ask', ASKS.map(x => [x, x]), v => j => (j.ask || []).includes(v));
