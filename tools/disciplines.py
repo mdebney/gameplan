@@ -17,40 +17,48 @@ DISC = [
  ('Research', r'research|phd|studentship|doctoral|research scientist|laboratory|\blab\b|professor|lecturer'),
 ]
 POP = [
- ('Athletes and performance sport', r'athlete|elite|academy|first team|olympic|paralympic|squad|professional (sport|club|football|rugby|cricket)|talent|player|high performance|sports institute|\bfc\b|football club|rugby|cricket club|performance sport'),
- ('Patients and clinical groups', r'patient|\bnhs\b|clinical|hospital|cardiac|pulmonary|cancer|long.?term condition|exercise referral|healthcare|inpatient'),
- ('Communities and the public', r'communit|public health|inactive|participation|active partnership|social prescrib|local authority|council|residents'),
- ('Children and young people', r'school|pupil|child|young people|youth|junior|physical education|\bpe teacher'),
- ('Military, police and workplaces', r'military|\barmy\b|royal navy|royal air force|\braf\b|defen[cs]e|police|fire service|firefight|occupational|workplace|offshore|armed forces'),
- ('Gym members and clients', r'\bgym\b|fitness|personal train|leisure centre|health club'),
- ('Students and researchers', r'universit|phd|studentship|lecturer|doctoral|higher education'),
+ ('Elite and professional athletes', r'elite|athletes?\b|squad|academy (players|squad|coach|physio|sport|performance|analyst)|first team|olympic|paralympic|professional (sport|club|football|rugby|cricket|team)|high performance|sports institute|national team|\bgb\b|team gb|premier league|super league|\befl\b|international (athletes|squad)|world class'),
+ ('Club and grassroots players', r'grassroots|club (members|players|volunteers)|community club|amateur|recreational|county|junior club|participants'),
+ ('Children and young people', r'school|pupil|child|young people|youth|junior|physical education|\bpe teacher|academy players|under-?\d\d|\bu\d\d'),
+ ('Students in further and higher education', r'universit|college|undergraduate|postgraduate|students?\b(?! placement)|lecturer|higher education|further education'),
+ ('Patients and people with health conditions', r'patient|\bnhs\b|clinical|hospital|cardiac|pulmonary|cancer|long.?term condition|exercise referral|healthcare|inpatient|mental health|diabetes|rehabilitation service'),
+ ('Older adults', r'older (adult|people)|falls prevention|ageing|aging|later life|over 50|over 60|frailty'),
+ ('Disabled people and para athletes', r'disab|para(lympic)? |para-|\bsend\b|special educational|wheelchair|inclusive sport|learning disabilit|deaf|visually impaired|blind'),
+ ('Communities and the public', r'communit|public health|inactive|participation|active partnership|social prescrib|local authority|council|residents|underserved|deprived'),
+ ('Gym members and clients', r'\bgym\b|fitness|personal train|leisure centre|health club|members'),
+ ('Military, emergency services and workplaces', r'military|\barmy\b|royal navy|royal air force|\braf\b|defen[cs]e|police|fire service|firefight|occupational|workplace|offshore|armed forces|ambulance'),
+ ('Fans, customers and partners', r'\bfans?\b|supporters|customers|spectators|ticket|sponsors|partners|commercial|audience|members? experience'),
 ]
 AREAS = [
- ('Coaching', r'\bcoach(?!.*(strength|conditioning|s&c))|coaching|talent (id|identification|development)|player development'),
- ('Teaching and education', r'teacher|teaching|\bpe\b|physical education|lecturer|tutor|education officer|school sport|outdoor education|instructor of'),
- ('Sport science and medicine', r'physiolog|biomechanic|psycholog|nutrition|dietit|strength (and|&) conditioning|\bs&c\b|sports? scien|performance scien|therap|rehab|physio|massage|medical|doctor|soft tissue|athletic performance|physical performance'),
- ('Performance analysis and data', r'analyst|analysis|\bdata\b|insight|scout|recruitment analyst|statistic|video|software|engineer|(?<!coach )developer|technolog'),
- ('Sport development and community', r'participation|sport development|sports development|community|engagement officer|foundation|inclusion|club development|volunteer'),
+ ('Coaching', r'\bcoach|coaching|talent (id|identification|development)|player development'),
+ ('Schools and PE', r'pe teacher|teacher of pe|\bpe\b|physical education|school sport|primary|secondary|\bschool\b|pupil|teaching assistant|\bhlta\b|cover supervisor|outdoor education|send\b'),
+ ('Further and higher education', r'lecturer|academic tutor|tutor in|professor|further education|\bfe\b|college|universit(y|ies) (teaching|lecturer)|teaching fellow|demonstrator|programme leader'),
+ ('Sport science', r'physiolog|biomechanic|psycholog|nutrition|dietit|strength (and|&) conditioning|\bs&c\b|sports? scien|performance scien|athletic performance|physical performance|performance coach'),
+ ('Sports medicine and therapy', r'therap|rehab|physio(?!log)|massage|medical|doctor|soft tissue|pitch.?side|\bmsk\b|musculoskeletal|injur|osteopath|chiropract'),
+ ('Performance analysis and data', r'analyst|analysis|\bdata\b|insight|scout|statistic|video|software|engineer|(?<!coach )developer|technolog'),
  ('Health and physical activity', r'physical activity|health (improvement|coach|trainer|promotion)|exercise referral|social prescrib|public health|active travel|active (schools|lifestyles|partnership)|wellbeing|prehab|cardiac|pulmonary|healthcare scien|clinical exercise'),
+ ('Sport development and community', r'participation|sport development|sports development|community|engagement officer|foundation|inclusion|club development|volunteer'),
  ('Fitness and leisure', r'\bgym\b|fitness|personal train|leisure|lifeguard|swim(ming)? teacher|duty manager|health club'),
  ('Events and operations', r'event|operations|venue|facilit|stadium|ticket|match ?day|logistics'),
- ('Marketing, media and communications', r'marketing|media|communications|content|social media|digital|pr\b|journalis|broadcast|brand'),
+ ('Marketing, media and communications', r'marketing|media|communications|content|social media|digital|\bpr\b|journalis|broadcast|brand'),
  ('Commercial and partnerships', r'commercial|partnership|sponsor|sales|business development|fundrais|account manager|territory manager|retail'),
- ('Management and governance', r'manager|director|head of|chief|governance|trustee|board|chair|finance|administrat|policy|hr\b'),
- ('Research', r'research|phd|studentship|doctoral|professor|postdoc|laboratory|technician'),
+ ('Management and leadership', None),
+ ('Research', r'research|phd|studentship|doctoral|postdoc|laboratory|technician'),
 ]
-SCI = ['Physiology','Biomechanics','Psychology','Nutrition','Strength and conditioning','Therapy and rehabilitation']
+# Management is judged from what the job involves, not its title.
+MGMT_TEXT = r'line manag|manag(e|ing) (a |the )?(team|staff|department|budget|service|programme)|lead(s|ing)? (a |the )?(team|department|service|staff)|budget|strateg|head of department|oversee|supervis(e|ing|ion of) (staff|team|colleagues)|direct reports|recruit(ing)? and (manage|develop)'
+MGMT_TITLE = r'head of|director|chief|trustee|board member|chair\b|\bceo\b'
+SCI = ['Physiology','Biomechanics','Psychology','Nutrition','Strength and conditioning']
 def areas(a, ds):
     head = (a.get('title','') + ' ' + a.get('pathway','')).lower()
-    text = ' '.join([head, a.get('summary','')]).lower()
-    ar = [n for n, rx in AREAS if re.search(rx, head)]
-    if any(d in SCI for d in ds) and 'Sport science and medicine' not in ar: ar.append('Sport science and medicine')
+    desc = ' '.join([a.get('summary',''), ' '.join(a.get('duties') or []), ' '.join(a.get('requirements') or [])]).lower()
+    ar = [n for n, rx in AREAS if rx and re.search(rx, head)]
+    if any(d in SCI for d in ds) and 'Sport science' not in ar: ar.append('Sport science')
+    if 'Therapy and rehabilitation' in ds and 'Sports medicine and therapy' not in ar: ar.append('Sports medicine and therapy')
     if 'Data and analysis' in ds and 'Performance analysis and data' not in ar: ar.append('Performance analysis and data')
-    if re.search(r'strength|conditioning|s&c', head) and 'Coaching' in ar: ar.remove('Coaching')
-    if not ar: ar = [n for n, rx in AREAS if re.search(rx, text)][:2]
-    if not ar: ar = ['Management and governance'] if re.search(r'officer|coordinator|co-ordinator', head) else []
-    # 'Management and governance' is a catch-all: drop it when a more specific area fits, unless the title says manager/director/head.
-    if len(ar) > 1 and 'Management and governance' in ar and not re.search(r'manager|director|head of|chief|governance|trustee|board|chair', head): ar.remove('Management and governance')
+    if re.search(MGMT_TITLE, head) or re.search(MGMT_TEXT, desc): ar.append('Management and leadership')
+    if not ar: ar = [n for n, rx in AREAS if rx and re.search(rx, head + ' ' + desc)][:2]
+    if 'Schools and PE' in ar and 'Further and higher education' in ar and re.search(r'lecturer|professor|universit|college', head): ar.remove('Schools and PE')
     order = [n for n, _ in AREAS]
     return sorted(dict.fromkeys(ar), key=order.index)[:3]
 
@@ -69,6 +77,6 @@ def tag(a):
     order = [n for n, _ in DISC]; ds = sorted(dict.fromkeys(ds), key=order.index)
     head = ' '.join([a.get('title',''), a.get('pathway',''), a.get('employer','')]).lower()
     po = [n for n, rx in POP if re.search(rx, head)] or [n for n, rx in POP if re.search(rx, text)][:2]
-    if 'Children and young people' in po and re.search(r'school|teacher|pupil', head): po = [x for x in po if x != 'Athletes and performance sport']
+    if 'Children and young people' in po and re.search(r'school|teacher|pupil', head): po = [x for x in po if x != 'Elite and professional athletes']
     ds = ds[:4]
     return ds, po[:3], areas(a, ds)

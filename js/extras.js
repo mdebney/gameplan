@@ -271,9 +271,9 @@ if($('#quizBody')) renderQ();
 
 /* ---------- tickets ---------- */
 const F = {region:'local', line:'', stage:'', fresh:false, disc:'', pop:'', area:''};
-const AREAS = ['Coaching','Teaching and education','Sport science and medicine','Performance analysis and data','Health and physical activity','Sport development and community','Fitness and leisure','Events and operations','Marketing, media and communications','Commercial and partnerships','Management and governance','Research'];
-const DISCS = ['Biomechanics','Nutrition','Physiology','Psychology','Strength and conditioning','Therapy and rehabilitation'];
-const POPS = ['Athletes and performance sport','Patients and clinical groups','Communities and the public','Children and young people','Military, police and workplaces','Gym members and clients','Students and researchers'];
+const AREAS = ['Coaching','Schools and PE','Further and higher education','Sport science','Sports medicine and therapy','Performance analysis and data','Health and physical activity','Sport development and community','Fitness and leisure','Events and operations','Marketing, media and communications','Commercial and partnerships','Management and leadership','Research'];
+const DISCS = ['Biomechanics','Nutrition','Physiology','Psychology','Strength and conditioning'];
+const POPS = ['Elite and professional athletes','Club and grassroots players','Children and young people','Students in further and higher education','Patients and people with health conditions','Older adults','Disabled people and para athletes','Communities and the public','Gym members and clients','Military, emergency services and workplaces','Fans, customers and partners'];
 let shown = 12;
 function filtered(){
   return J.filter(j => (F.region === 'all' || j.r === F.region || (F.region === 'uk' && j.r === 'local')) && (!F.line || j.s === F.line) && (!F.stage || j.st === F.stage) && (!F.fresh || isNew(j)) && (!F.area || (j.ar || []).includes(F.area)) && (!F.disc || (j.ds || []).includes(F.disc)) && (!F.pop || (j.po || []).includes(F.pop)))
@@ -293,7 +293,7 @@ function renderFilters(){
   if($('#fArea')){
     const n = (key, v) => J.filter(j => (j[key] || []).includes(v)).length;
     $('#fArea').innerHTML = `<button aria-pressed="${!F.area}" data-a="">Any area</button>` + AREAS.map(d => `<button aria-pressed="${F.area === d}" data-a="${esc(d)}">${esc(d)} <small>${n('ar', d)}</small></button>`).join('');
-    const sci = F.area === 'Sport science and medicine'; $('#fSciWrap').hidden = !sci; if(!sci) F.disc = '';
+    const sci = F.area === 'Sport science'; $('#fSciWrap').hidden = !sci; if(!sci) F.disc = '';
     $('#fDisc').innerHTML = `<button aria-pressed="${!F.disc}" data-d="">All</button>` + DISCS.filter(d => n('ds', d)).map(d => `<button aria-pressed="${F.disc === d}" data-d="${esc(d)}">${esc(d)} <small>${n('ds', d)}</small></button>`).join('');
     $('#fPop').innerHTML = `<button aria-pressed="${!F.pop}" data-p="">Anyone</button>` + POPS.map(d => `<button aria-pressed="${F.pop === d}" data-p="${esc(d)}">${esc(d)} <small>${n('po', d)}</small></button>`).join('');
     $('#fArea').querySelectorAll('button').forEach(b => b.onclick = () => { F.area = b.dataset.a; shown = 12; renderFilters(); renderTickets(); });
