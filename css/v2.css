@@ -725,3 +725,4 @@ body.heroB .stats{margin-top:6px}
   .top nav a{padding:10px 14px;font-size:15px;border-radius:10px}
   .search{margin-left:auto}
 }
+.cn-badge{display:inline-block;margin:5px 6px 0 0;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.5);font-size:11.5px;color:#fff}

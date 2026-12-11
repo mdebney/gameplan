@@ -14,25 +14,25 @@ const DISCOUNT = (PG.schemes || []).find(s => /discount/.test(s.id));
    'need' entries are professional-registration facts; the rest come from what adverts ask for. */
 const NEED = {
   teach: "To teach in most state schools in England you need Qualified Teacher Status (QTS). A PGCE with QTS is the most common route; school-based and apprenticeship routes also exist. Coaching, school sport and further education roles do not always need it.",
-  psych: "To work as a registered sport and exercise psychologist you need a master's in sport and exercise psychology, plus 'core psychology' knowledge (for example a BPS-accredited psychology degree or conversion course), then two to four years of supervised training before HCPC registration. Welfare, safeguarding and player care roles usually do not need this.",
+  psych: "To become a registered sport and exercise psychologist you take a master's like Hallam's (accredited by the BPS and endorsed by CASES), then two to four years of supervised training before HCPC registration. Your first degree decides the training route: with a BPS-accredited psychology degree you can take the BPS route (QSEP Stage 2); with a sport and exercise science degree you take the CASES route (SEPAR), which asks you to show some core psychology knowledge. Welfare, safeguarding and player care roles usually do not need this.",
   clinical: "Physiotherapy, occupational therapy, dietetics and nursing all need a pre-registration course before you can register and practise. From 2027, registering as a clinical exercise physiologist will need an accredited master's in clinical exercise physiology. Many exercise referral and healthcare science support roles do not need further study."
 };
 const WHY = {
   research: "University lecturing and research roles usually ask for a PhD, or for you to be working towards one. Any of the master's courses can be a step towards research, through its research methods training and independent project. Technician and research assistant roles often ask for a degree or master's.",
   perf: "Many applied sport science and strength and conditioning roles ask for a master's, often alongside accreditation such as CASES or UKSCA. Internships and entry roles often do not.",
-  therapy: "Sports therapists can practise with an accredited degree. Changing to physiotherapy needs a pre-registration master's.",
+  therapy: "Sports therapists can practise with a degree accredited by The Society of Sports Therapists, such as Hallam's BSc Sports Therapy. Changing to physiotherapy needs a pre-registration master's.",
   analysis: "Most analyst roles ask for a degree, a portfolio and software skills. A master's can help with data science and research-heavy roles."
 };
 /* Transparency: routes that sit outside Hallam, said plainly and briefly */
 const BEYOND_HALLAM = {
-  psych: "After the master's, the supervised training stage (CASES SEPAR, the BPS independent route or a professional doctorate) is completed while working, not as a Hallam course. If your degree did not include core psychology, you may also need a conversion course or module first.",
+  psych: "The supervised training after the master's (CASES SEPAR or BPS QSEP Stage 2, or a professional doctorate elsewhere) is completed while working, not as a Hallam course.",
   perf: "CASES Accreditation usually comes through CASES Supervised Experience (at least two years working with an accredited supervisor), and S&C coaches often add UKSCA accreditation. Sport nutritionists usually need a sport and exercise nutrition master's and SENr registration; that master's is offered at other universities, not Hallam.",
   analysis: "Hallam does not run a dedicated performance analysis or sports engineering master's; some other universities do. Many analysts progress through experience, a portfolio and software skills instead.",
   community: "Hallam does not run a dedicated physical activity and public health master's; some other universities do. MSc Public Health is the closest option here.",
   coach: "Hallam does not run a sport coaching master's. For most coaches, governing body coaching awards and experience are the main route.",
   teach: "Besides a university PGCE, you can train through school-based routes or a teacher degree apprenticeship.",
   clinical: "The accredited clinical exercise physiology master's needed for AHCS registration is offered at other universities; Hallam does not currently list one. The route for experienced practitioners without it closes on 31 December 2026.",
-  therapy: "Sports therapists need a degree accredited by The Society of Sports Therapists, and pitch-side work usually needs a sport-specific pre-hospital care award (such as RFU PHICIS or the FA's ITMMiF). Sport science graduates can convert through a sports therapy master's at other universities."
+  therapy: "Pitch-side work usually also needs a sport-specific pre-hospital care award, such as RFU PHICIS or the FA's ITMMiF. Sport science graduates who want to become sports therapists can convert through a sports therapy master's at other universities."
 };
 function stats(s){
   const J = (JD && JD.jobs || []).filter(j => j.s === s && j.ty !== 'volunteer' && j.st !== 'student');
@@ -45,6 +45,7 @@ function level(s){
   if(st.of >= 10 && st.pct >= 25) return {k:'often', label:'A connection often helps', short:'Connection often helps', why: WHY[s] || '', st};
   return {k:'stay', label:'Most people stay on this train', short:'Most stay on this train', why: WHY[s] || "Most roles on this pathway ask for a degree and experience rather than further study. A master's can still help you specialise, move up or change direction.", st};
 }
+const badges = c => (c.accreditation || []).map(a => /CASES/.test(a) ? 'CASES endorsed' : /British Psychological Society|BPS/.test(a) ? 'BPS accredited' : /IUSCA/.test(a) ? 'IUSCA accredited' : /NMC/.test(a) ? 'NMC approved' : /HCPC/.test(a) ? 'HCPC approved' : '').filter((x, i, a) => x && a.indexOf(x) === i);
 const coursesFor = s => (D.strands[s] && D.strands[s].pg || []).map(byId).filter(Boolean).sort((a, b) => isSchool(b) - isSchool(a));
 window.PGCONN = {level, stats, coursesFor, isSchool};
 
@@ -69,7 +70,7 @@ function render(){
       <h2 class="cn-h">Connections board</h2>
       <div class="board cn-board"><div class="board-top"><span class="board-title">Connecting services</span><span class="board-from">from Hallam${line ? ', ' + esc(D.strands[line].name) : ''}</span></div>
       <table class="cn-tab"><thead><tr><th scope="col">Service</th><th scope="col">Departs</th><th scope="col">Journey</th><th scope="col">Calling at</th><th scope="col"><span class="sr">Compare</span></th></tr></thead><tbody>
-      ${list.map(c => `<tr class="${isSchool(c) ? 'own' : ''}"><td><button class="cn-open" data-cid="${c.id}">${esc(c.title)}</button>${isSchool(c) ? '<span class="cn-own">School of Sport and Physical Activity</span>' : '<span class="cn-else">Elsewhere at Hallam</span>'}</td><td>${esc((c.startDates || [])[0] || '')}</td><td>${esc(c.length || '')}</td><td>${esc((c.leadsTo || []).slice(0, 3).join(', '))}</td><td><label class="cn-cmp"><input type="checkbox" data-cmp="${c.id}" ${cmp.includes(c.id) ? 'checked' : ''}> Compare</label></td></tr>`).join('')}
+      ${list.map(c => `<tr class="${isSchool(c) ? 'own' : ''}"><td><button class="cn-open" data-cid="${c.id}">${esc(c.title)}</button>${isSchool(c) ? '<span class="cn-own">School of Sport and Physical Activity</span>' : '<span class="cn-else">Elsewhere at Hallam</span>'}${badges(c).map(b => `<span class="cn-badge">${b}</span>`).join('')}</td><td>${esc((c.startDates || [])[0] || '')}</td><td>${esc(c.length || '')}</td><td>${esc((c.leadsTo || []).slice(0, 3).join(', '))}</td><td><label class="cn-cmp"><input type="checkbox" data-cmp="${c.id}" ${cmp.includes(c.id) ? 'checked' : ''}> Compare</label></td></tr>`).join('')}
       </tbody></table></div>
       <div id="cnTicket"></div>
       ${compare(esc)}`;
