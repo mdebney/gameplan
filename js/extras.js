@@ -81,7 +81,12 @@ function openJob(j){
     if(/sportscode|hudl|wyscout|statsbomb|excel|power bi|python|smartsheet/.test(txt)) exp.push('practice with the software named in the advert');
     const study = /master|msc|phd|doctor|pgce|qts|hcpc|physio|registered|chartered|accredit/.test(txt);
     h += `<div class="pathway"><h3>Your pathway towards this role</h3><ol>`;
-    h += `<li><b>Choose electives that build the skills.</b> ${mods.length ? mods.map(m => esc(window.YR.short(m))).join(', ') + '.' : 'Any route keeps this open.'}</li>`;
+    // Broad roles (teaching, academic, graduate schemes, any degree) should not steer students to particular modules.
+    const broad = j.s === 'wider' || /lectur|tutor|academic|teacher|teaching|graduate (scheme|programme)|trainee manager/i.test(j.t);
+    const fit = Object.entries(cnt).filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+    h += broad
+      ? `<li><b>Any electives can lead here.</b> What matters is depth in the subjects you would teach or work in, so choose the electives that interest you most. Employers often look for gaps in their own team's expertise, so adverts for the same role can differ.</li>`
+      : `<li><b>Electives that can help.</b> ${fit.length ? fit.map(m => esc(window.YR.short(m))).join(', ') + ' build several of the skills in this advert. Other electives can lead here too.' : 'Many routes keep this open, so choose the electives that interest you most.'}</li>`;
     h += `${(j.qu || []).length ? `<li><b>Pack your kit bag.</b> Qualifications named in this advert: ${j.qu.map(esc).join(', ')}.</li>` : ''}<li><b>Collect the experience.</b> ${exp.length ? (s => s[0].toUpperCase() + s.slice(1))(exp.map(esc).join('; ')) + '.' : 'Placements, volunteering and part-time work in this area.'}</li>`;
     h += `<li><b>${study ? 'Plan further study or registration.' : 'Keep developing.'}</b> ${study ? 'This role names a postgraduate qualification, registration or accreditation. <a href="next-steps.html" class="topp">See postgraduate options at Hallam</a>.' : 'Build your skills passport and look at the next step up on this line.'}</li>`;
     h += `</ol></div>`;
