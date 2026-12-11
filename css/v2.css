@@ -184,8 +184,8 @@ section[id]{scroll-margin-top:72px}
 .linechips.dark{padding:20px clamp(16px,4vw,48px) 0}
 .linechips.dark button{color:var(--ink);border-color:var(--rule);background:#fff}
 .linechips.dark button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
-.ladder2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,28px);align-items:end;padding:28px clamp(16px,4vw,48px) 0;max-width:1240px}
-.step .col{height:clamp(200px,30vw,320px);display:flex;align-items:flex-end;border-bottom:4px solid var(--ink)}
+.ladder2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,28px);align-items:start;padding:28px clamp(16px,4vw,48px) 0;max-width:1240px}
+.step .col{height:clamp(180px,24vw,280px);display:flex;align-items:flex-end;border-bottom:4px solid var(--ink)}
 .step .col::before{content:"";display:block;width:100%;height:var(--h);background:var(--c);border-radius:12px 12px 0 0;transform-origin:bottom}
 .ladder2.grow .step .col::before{animation:rise .9s cubic-bezier(.3,.7,.2,1) var(--d) both}
 @keyframes rise{from{transform:scaleY(0)}}
