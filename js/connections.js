@@ -18,7 +18,7 @@ const NEED = {
   clinical: "Physiotherapy, occupational therapy, dietetics and nursing all need a pre-registration course before you can register and practise. Many clinical exercise and healthcare science support roles do not."
 };
 const WHY = {
-  research: "University lecturing and research roles usually ask for a PhD, or for you to be working towards one. Technician and research assistant roles often ask for a degree or master's.",
+  research: "University lecturing and research roles usually ask for a PhD, or for you to be working towards one. Any of the master's courses can be a step towards research, through its research methods training and independent project. Technician and research assistant roles often ask for a degree or master's.",
   perf: "Many applied sport science and strength and conditioning roles ask for a master's, often alongside accreditation such as CASES or UKSCA. Internships and entry roles often do not.",
   therapy: "Sports therapists can practise with an accredited degree. Changing to physiotherapy needs a pre-registration master's.",
   analysis: "Most analyst roles ask for a degree, a portfolio and software skills. A master's can help with data science and research-heavy roles."
