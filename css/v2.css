@@ -656,3 +656,5 @@ body.heroB .stats{margin-top:6px}
 .fmore summary,.fmore .fhint,.fmore .flabel{color:#fff}.fmore .flabel{font-weight:700;margin:14px 0 0;font-size:14px}
 .gfnote{font-size:14px;margin:0 0 8px}.stops .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .bylayer{margin:12px 0 4px;font-size:15px}.by li{margin-bottom:6px}
+.dgl{flex-basis:100%;font-size:12px;font-weight:700;color:#fff;opacity:.85;margin:8px 0 0}
+.st-ph{width:56px;height:56px;border-radius:50%;object-fit:cover;margin-bottom:8px}.st-photo{width:96px;height:96px;border-radius:50%;object-fit:cover;float:right;margin:0 0 8px 12px}

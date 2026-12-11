@@ -286,7 +286,9 @@ function renderFilters(){
   $('#fStage').querySelectorAll('button').forEach(b => b.onclick = () => { F.stage = b.dataset.st; shown = 12; renderFilters(); renderTickets(); });
   if($('#fDisc')){
     const n = (key, v) => J.filter(j => (j[key] || []).includes(v)).length;
-    $('#fDisc').innerHTML = `<button aria-pressed="${!F.disc}" data-d="">Any discipline</button>` + DISCS.map(d => `<button aria-pressed="${F.disc === d}" data-d="${esc(d)}">${esc(d)} <small>${n('ds', d)}</small></button>`).join('');
+    const DG = [['Sport and exercise science', ['Physiology','Biomechanics','Psychology']], ['Applied specialisms', ['Strength and conditioning','Nutrition','Data and analysis','Therapy and rehabilitation']], ['Across all courses', ['Coaching and teaching','Health and physical activity','Business and management','Research']]];
+    const dBtn = d => `<button aria-pressed="${F.disc === d}" data-d="${esc(d)}">${esc(d)} <small>${n('ds', d)}</small></button>`;
+    $('#fDisc').innerHTML = `<button aria-pressed="${!F.disc}" data-d="">Any discipline</button>` + DG.map(([g, ds]) => `<span class="dgl">${esc(g)}</span>${ds.map(dBtn).join('')}`).join('');
     $('#fPop').innerHTML = `<button aria-pressed="${!F.pop}" data-p="">Anyone</button>` + POPS.map(d => `<button aria-pressed="${F.pop === d}" data-p="${esc(d)}">${esc(d)} <small>${n('po', d)}</small></button>`).join('');
     $('#fDisc').querySelectorAll('button').forEach(b => b.onclick = () => { F.disc = b.dataset.d; shown = 12; renderFilters(); renderTickets(); });
     $('#fPop').querySelectorAll('button').forEach(b => b.onclick = () => { F.pop = b.dataset.p; shown = 12; renderFilters(); renderTickets(); });

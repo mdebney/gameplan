@@ -14,7 +14,7 @@ DISC = [
  ('Data and analysis', r'analyst|\bdata\b|insight|scout|video|performance analys|statistic|software|developer|engineer'),
  ('Health and physical activity', r'physical activity|health improvement|exercise referral|social prescrib|public health|active travel|health (coach|trainer|promotion)|prehab|cardiac rehab|pulmonary rehab|wellness|wellbeing'),
  ('Business and management', r'manager|marketing|commercial|partnership|sponsor|events?\b|operations|finance|governance|trustee|board|ticket|sales|communications|media|fundrais|business'),
- ('Research', r'research|phd|studentship|doctoral|scientist|laboratory|\blab\b'),
+ ('Research', r'research|phd|studentship|doctoral|research scientist|laboratory|\blab\b|professor|lecturer'),
 ]
 POP = [
  ('Athletes and performance sport', r'athlete|elite|academy|first team|olympic|paralympic|squad|professional (sport|club|football|rugby|cricket)|talent|player|high performance|sports institute|\bfc\b|football club|rugby|cricket club|performance sport'),
@@ -30,7 +30,15 @@ def tag(a):
     title = (a.get('title','') + ' ' + a.get('pathway','')).lower()
     ds = [n for n, rx in DISC if re.search(rx, title)] or [n for n, rx in DISC if re.search(rx, text)][:2]
     if 'Strength and conditioning' in ds and 'Coaching and teaching' in ds and not re.search(r'teach|lecturer|\bpe\b', text): ds.remove('Coaching and teaching')
+    # Sport science support roles draw on several disciplines at once (e.g. a club sport scientist: GPS data, S&C, physiology).
+    if re.search(r'sports? scien|performance scien|sport science', title) and not re.search(r'lecturer|professor|teacher|tutor', title):
+        for d in ('Physiology', 'Strength and conditioning', 'Data and analysis'):
+            if d not in ds: ds.append(d)
+    if re.search(r'\bgps\b|load monitoring|wearable', text) and 'Data and analysis' not in ds: ds.append('Data and analysis')
+    # Strength and conditioning and nutrition are applied physiology, but also stand alone.
+    if ('Strength and conditioning' in ds or 'Nutrition' in ds) and 'Physiology' not in ds: ds.append('Physiology')
+    order = [n for n, _ in DISC]; ds = sorted(dict.fromkeys(ds), key=order.index)
     head = ' '.join([a.get('title',''), a.get('pathway',''), a.get('employer','')]).lower()
     po = [n for n, rx in POP if re.search(rx, head)] or [n for n, rx in POP if re.search(rx, text)][:2]
     if 'Children and young people' in po and re.search(r'school|teacher|pupil', head): po = [x for x in po if x != 'Athletes and performance sport']
-    return ds[:3], po[:3]
+    return ds[:4], po[:3]
