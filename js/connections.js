@@ -34,6 +34,22 @@ const BEYOND_HALLAM = {
   clinical: "The accredited clinical exercise physiology master's needed for AHCS registration is offered at other universities; Hallam does not currently list one. The route for experienced practitioners without it closes on 31 December 2026.",
   therapy: "Pitch-side work usually also needs a sport-specific pre-hospital care award, such as RFU PHICIS or the FA's ITMMiF. Sport science graduates who want to become sports therapists can convert through a sports therapy master's at other universities."
 };
+/* Professional qualifications: gained while working or alongside study, not university courses.
+   Facts from the CASES careers guide (2026) and the professional bodies. */
+const PROF = [
+  {t:'CASES Supervised Experience, then CASES Accreditation', for:['perf','research','analysis','clinical'], what:'At least two years working with a CASES-accredited supervisor, open to anyone with a sport and exercise science degree. It leads to CASES Accreditation, which some employers (including the Premier League and the UK Sports Institute) ask for.', url:'https://www.cases.org.uk'},
+  {t:'CASES Exercise Science Certified Practitioner', for:['clinical','community','fitness'], what:'A specialist award for people working in exercise referral, treatment or rehabilitation with clinical groups.', url:'https://www.cases.org.uk'},
+  {t:'CASES SEPAR (Sport and Exercise Psychology Accreditation Route)', for:['psych'], what:'Two to four years of supervised practice after a sport and exercise psychology master\'s, leading to HCPC registration as a sport and exercise psychologist. CASES lists the fee as £4,295 (July 2026).', url:'https://www.cases.org.uk'},
+  {t:'BPS Qualification in Sport and Exercise Psychology (Stage 2)', for:['psych'], what:'The BPS route to the same HCPC registration, for people with a BPS-accredited psychology degree plus a BPS-accredited master\'s. At least two years.', url:'https://bps.org.uk/node/874'},
+  {t:'AHCS registration as a clinical exercise physiologist', for:['clinical'], what:'Through an accredited clinical exercise physiology master\'s (not currently at Hallam). The route for experienced practitioners closes on 31 December 2026.', url:'https://www.clinicalexercisephysiology.org.uk'},
+  {t:'UKSCA Accredited Strength and Conditioning Coach', for:['perf','coach'], what:'Often expected for strength and conditioning jobs in the UK. Built through coaching experience and assessment.', url:'https://www.uksca.org.uk'},
+  {t:'SENr (Sport and Exercise Nutrition register)', for:['perf'], what:'Increasingly expected for sport nutritionists, usually after a sport and exercise nutrition master\'s.', url:'https://www.senr.org.uk'},
+  {t:'ISPAS performance analyst accreditation', for:['analysis'], what:'A professional accreditation route for performance analysts, alongside applied experience.', url:'https://ispas.com'},
+  {t:'Fitness and exercise referral qualifications', for:['fitness','clinical','community'], what:'Level 2 gym instructing, Level 3 personal training and Level 3 exercise referral, with CIMSPA membership. Often gained alongside a degree.', url:'https://cimspa.co.uk'},
+  {t:'Governing body coaching qualifications', for:['coach','develop','teach'], what:'Coaching awards from each sport\'s national governing body are the main route for most coaches.', url:''},
+  {t:'Pre-hospital care in sport award', for:['therapy'], what:'Sport-specific awards such as RFU PHICIS or the FA\'s ITMMiF are usually needed for pitch-side work.', url:''},
+  {t:'Higher education teaching fellowship', for:['research'], what:'Fellowship of the Higher Education Academy (Advance HE) or a teaching qualification such as a PGCHE, usually gained while working as a lecturer.', url:'https://www.advance-he.ac.uk'}
+];
 function stats(s){
   const J = (JD && JD.jobs || []).filter(j => j.s === s && j.ty !== 'volunteer' && j.st !== 'student');
   const n = J.filter(j => (j.ask || []).includes('Postgraduate study')).length;
@@ -67,6 +83,7 @@ function render(){
       <h2 class="cn-h">Connections${line ? ' from ' + esc(D.strands[line].name) : ''}</h2>
       ${connMap(line, list, esc)}
       ${DISCOUNT ? `<div class="cn-disc"><b>Hallam graduates travel cheaper.</b> ${esc(DISCOUNT.summary)} It does not apply to PGCE or MPhil courses. <a href="${esc(DISCOUNT.url)}" target="_blank" rel="noopener">Check eligibility</a></div>` : ''}
+      ${profBlock(line, esc)}
       <h2 class="cn-h">Connections board</h2>
       <div class="board cn-board"><div class="board-top"><span class="board-title">Connecting services</span><span class="board-from">from Hallam${line ? ', ' + esc(D.strands[line].name) : ''}</span></div>
       <table class="cn-tab"><thead><tr><th scope="col">Service</th><th scope="col">Departs</th><th scope="col">Journey</th><th scope="col">Calling at</th><th scope="col"><span class="sr">Compare</span></th></tr></thead><tbody>
@@ -78,6 +95,11 @@ function render(){
     box.querySelectorAll('[data-cid]').forEach(b => b.onclick = () => ticket(b.dataset.cid, esc));
     box.querySelectorAll('[data-cmp]').forEach(b => b.onchange = () => { const id = b.dataset.cmp; cmp = b.checked ? [...cmp.filter(x => x !== id), id].slice(-2) : cmp.filter(x => x !== id); draw(); const el = document.getElementById('cnCompare'); if(el && cmp.length === 2) el.scrollIntoView({behavior:'smooth', block:'nearest'}); });
   };
+  function profBlock(line, esc){
+    const list = PROF.filter(p => !line || p.for.includes(line)); if(!list.length) return '';
+    return `<h2 class="cn-h">Professional qualifications${line ? ' on this line' : ''}</h2><p class="cn-hint">These are not university courses. They are gained while working or alongside study, and some employers ask for them.</p>
+      <div class="cn-prof">${list.map(p => `<div class="cn-pq"><b>${esc(p.t)}</b><p>${esc(p.what)}</p>${line ? '' : `<p class="cn-pq-lines">${p.for.map(s => `<span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].short || D.strands[s].name)}`).join(' ')}</p>`}${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Find out more</a>` : ''}</div>`).join('')}</div>`;
+  }
   function compare(esc){
     if(cmp.length < 2) return cmp.length ? '<p class="cn-hint">Tick one more course to compare them side by side.</p>' : '';
     const [a, b] = cmp.map(byId);

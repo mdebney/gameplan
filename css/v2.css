@@ -726,3 +726,7 @@ body.heroB .stats{margin-top:6px}
   .search{margin-left:auto}
 }
 .cn-badge{display:inline-block;margin:5px 6px 0 0;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.5);font-size:11.5px;color:#fff}
+.cn-prof{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;max-width:1100px}
+.cn-pq{background:#fff;border:1px solid var(--rule);border-top:4px solid var(--maroon);border-radius:10px;padding:12px 14px;font-size:14px}
+.cn-pq p{margin:6px 0}.cn-pq-lines{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.cn-pq-lines .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
