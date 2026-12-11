@@ -272,7 +272,7 @@ function openStrand(s){
   const rs = S.roles.map(id => ROLE[id]).filter(Boolean);
   let h = `<p>${esc(S.blurb)}</p>`;
   if(s !== 'wider'){
-    h += `<h3>Good-fit electives on ${esc(D.courses[course].name.replace('BSc (Hons) ',''))}</h3><p class="gfnote">Any of these keep you on this line, so choose the one that interests you most. The map draws one example route.</p><ol class="stops" style="--c:${c}">`;
+    h += `<h3>Electives that relate well, on ${esc(D.courses[course].name.replace('BSc (Hons) ',''))}</h3><p class="gfnote">These relate well to this pathway, but they are suggestions, not requirements. Choose what interests you most: many students reach these careers through other modules too. The map draws one example route.</p><ol class="stops" style="--c:${c}">`;
     WINDOWS.forEach(([w, a, b]) => { const gf = goodFits(s, w);
       h += `<li><span class="w">${a}, ${b.toLowerCase()}</span>${gf.length ? `<div class="chips">${gf.map(m => `<button class="chip" data-stn="${w}|${esc(m)}">${esc(short(m))}</button>`).join('')}</div>` : '<span class="empty">Any elective</span>'}</li>`; });
     if(false) WINDOWS.forEach(([w, a, b]) => { const [main, ...alt] = R[w] || [];
@@ -320,9 +320,9 @@ function openStation(m, w){
   const roles = D.roles.map(r => ({r, e: r.els.find(e => e.m === m)})).filter(x => x.e).sort((a,b) => b.e.s - a.e.s || a.r.t.localeCompare(b.r.t));
   let h = ex ? `<div class="note"><b>You're covered.</b> This topic is already part of the core modules on ${esc(D.courses[course].name)}, so you don't need to choose it as an elective.</div>` : '';
   h += moduleInfo(m);
-  if(onLines.length) h += `<h3>A good fit for these career pathways</h3><div class="chips">${onLines.map(strandChip).join('')}</div>`;
+  if(onLines.length) h += `<h3>Relates well to these career pathways</h3><div class="chips">${onLines.map(strandChip).join('')}</div>`;
   if(alsoLines.length) h += `<h3>Also useful for</h3><div class="chips">${alsoLines.map(strandChip).join('')}</div>`;
-  if(roles.length){ h += `<h3>Careers this module supports (${roles.length})</h3><ul class="roles">` + roles.slice(0, 14).map(({r, e}) => roleRow(r, (e.s === 2 ? '<b>Strong link.</b> ' : '') + esc(e.why))).join('') + '</ul>'; }
+  if(roles.length){ h += `<h3>Careers this module can relate to (${roles.length})</h3><ul class="roles">` + roles.slice(0, 14).map(({r, e}) => roleRow(r, (e.s === 2 ? '<b>Closely related.</b> ' : '') + esc(e.why))).join('') + '</ul>'; }
   if(!ex && !/Study Abroad/.test(m)) h += `<p style="margin-top:20px"><button class="btn" data-add="${w}|${esc(m)}">${route[w] === m ? 'In your route' : 'Add to my route'}</button></p>`;
   panel(ex ? '#8a7480' : '#672146', `${lvl[1]}, ${lvl[2].toLowerCase()}`, m, h);
 }
