@@ -658,3 +658,8 @@ body.heroB .stats{margin-top:6px}
 .bylayer{margin:12px 0 4px;font-size:15px}.by li{margin-bottom:6px}
 .dgl{flex-basis:100%;font-size:12px;font-weight:700;color:#fff;opacity:.85;margin:8px 0 0}
 .st-ph{width:56px;height:56px;border-radius:50%;object-fit:cover;margin-bottom:8px}.st-photo{width:96px;height:96px;border-radius:50%;object-fit:cover;float:right;margin:0 0 8px 12px}
+.jbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.jsearch input{min-width:240px;padding:9px 12px;border-radius:999px;border:1px solid #c9b8c1;font:inherit}.jsort select{margin-left:6px;padding:7px 10px;border-radius:8px;border:1px solid #c9b8c1;font:inherit}
+#fFull[aria-pressed="true"]{font-weight:800}.jbar .jcount{flex-basis:100%;margin:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.jbar .jsort,.jbar #fFull{color:#fff}.jbar #fFull{text-decoration:underline;background:none;border:0;font:inherit;font-weight:700;cursor:pointer}
+.jfilters .flabel{color:#fff;font-weight:700;margin:12px 0 4px;font-size:14px}

@@ -270,20 +270,32 @@ function renderResult(){
 if($('#quizBody')) renderQ();
 
 /* ---------- tickets ---------- */
-const F = {region:'local', line:'', stage:'', fresh:false, disc:'', pop:'', area:''};
-const AREAS = ['Coaching','Schools and PE','Further and higher education','Sport science','Sports medicine and therapy','Performance analysis and data','Sports technology and engineering','Health and physical activity','Welfare and safeguarding','Sport development and community','Outdoor and adventure','Fitness and leisure','Officiating','Events and operations','Marketing, media and communications','Commercial and partnerships','Management and leadership','Research'];
+const F = {region:'local', line:'', stage:'', fresh:false, disc:'', pop:'', area:'', ty:'', pay:'', ct:'', ask:'', full:false, q:'', sort:''};
+const TYPES = [['job','Jobs'],['graduate-scheme','Graduate schemes'],['internship','Internships'],['placement','Placements'],['sandwich','Placement years'],['volunteer','Volunteering'],['course','Courses']];
+const PAYS = ['Paid','Expenses only','Voluntary','Not stated'];
+const CTS = ['Permanent','Fixed term','Full time','Part time','Casual or seasonal'];
+const ASKS = ['Any degree','Sport-related degree','Postgraduate study','Professional registration','Award or certificate'];
+const AREAS = ['Coaching','Schools and PE','Further and higher education','Sport science','Sports medicine and therapy','Performance analysis and data','Sports technology and engineering','Health and physical activity','Welfare and safeguarding','Sport development and community','Outdoor and adventure','Fitness and leisure','Officiating','Events, facilities and operations','Marketing, media and communications','Commercial and partnerships','Management and leadership','Research'];
 const DISCS = ['Biomechanics','Nutrition','Physiology','Psychology','Strength and conditioning'];
 const POPS = ['Elite and professional athletes','Club and grassroots players','Children and young people','Students in further and higher education','Patients and people with health conditions','Older adults','Disabled people and para athletes','Women and girls','Communities and the public','Gym members and clients','Military, emergency services and workplaces','Fans, customers and partners'];
 let shown = 12;
 function filtered(){
-  return J.filter(j => (F.region === 'all' || j.r === F.region || (F.region === 'uk' && j.r === 'local')) && (!F.line || j.s === F.line) && (!F.stage || j.st === F.stage) && (!F.fresh || isNew(j)) && (!F.area || (j.ar || []).includes(F.area)) && (!F.disc || (j.ds || []).includes(F.disc)) && (!F.pop || (j.po || []).includes(F.pop)))
-    .sort((a, b) => (isOpen(b) - isOpen(a)) || ((a.c || '9999') < (b.c || '9999') ? -1 : 1));
+  return J.filter(j => (F.region === 'all' || j.r === F.region || (F.region === 'uk' && j.r === 'local')) && (!F.line || j.s === F.line) && (!F.stage || j.st === F.stage) && (!F.fresh || isNew(j)) && (!F.area || (j.ar || []).includes(F.area)) && (!F.ty || j.ty === F.ty) && (!F.pay || j.pay === F.pay) && (!F.ct || (j.ct || []).includes(F.ct)) && (!F.ask || (j.ask || []).includes(F.ask)) && (!F.full || !isKeyOnly(j)) && (!F.q || [j.t, j.e, j.l, j.sum, j.pw].join(' ').toLowerCase().includes(F.q)) && (!F.disc || (j.ds || []).includes(F.disc)) && (!F.pop || (j.po || []).includes(F.pop)))
+    .sort((a, b) => F.sort === 'new' ? ((b.f || '') > (a.f || '') ? 1 : (b.f || '') < (a.f || '') ? -1 : 0) : ((isOpen(b) - isOpen(a)) || ((a.c || '9999') < (b.c || '9999') ? -1 : 1)));
+}
+let jbarBound = false;
+function bindJbar(){
+  if(jbarBound || !$('#jq')) return; jbarBound = true;
+  let t; $('#jq').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { F.q = e.target.value.trim().toLowerCase(); shown = 12; renderTickets(); }, 200); });
+  $('#jsort').addEventListener('change', e => { F.sort = e.target.value; renderTickets(); });
+  $('#fFull').addEventListener('click', e => { F.full = !F.full; e.currentTarget.setAttribute('aria-pressed', F.full); shown = 12; renderTickets(); });
 }
 function renderFilters(){
+  bindJbar();
   const cnt = r => J.filter(j => (r === 'all' || j.r === r || (r === 'uk' && j.r === 'local')) && (!F.line || j.s === F.line)).length;
   $('#fRegion').innerHTML = [['local', 'Sheffield & South Yorkshire'], ['uk', 'All of the UK'], ['world', 'Outside the UK'], ['all', 'Everywhere']]
     .map(([k, t]) => `<button aria-pressed="${F.region === k}" data-r="${k}">${t} <small>${cnt(k)}</small></button>`).join('') + `<button class="freshbtn" aria-pressed="${F.fresh}" id="fFresh"><span class="newb">New</span> this week <small>${J.filter(isNew).length}</small></button>`;
-  $('#fLine').innerHTML = `<button aria-pressed="${!F.line}" data-l="">All lines</button>` + [...ORDER, 'wider'].map(s => `<button aria-pressed="${F.line === s}" data-l="${s}" style="--c:${COLOURS[s]}" title="${esc(D.strands[s].name)}"><span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].name)}</button>`).join('');
+  $('#fLine').innerHTML = `<button aria-pressed="${!F.line}" data-l="">All pathways</button>` + [...ORDER, 'wider'].map(s => `<button aria-pressed="${F.line === s}" data-l="${s}" style="--c:${COLOURS[s]}" title="${esc(D.strands[s].name)}"><span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].name)}</button>`).join('');
   $('#fStage').innerHTML = [['', 'Any stage'], ['student', 'Student'], ['early', 'Starting out'], ['mid', 'Building'], ['senior', 'Leading']]
     .map(([k, t]) => `<button aria-pressed="${F.stage === k}" data-st="${k}">${t}</button>`).join('');
   $('#fRegion').querySelectorAll('button[data-r]').forEach(b => b.onclick = () => { F.region = b.dataset.r; shown = 12; if(window.YR3 && window.YR3.syncView) window.YR3.syncView(F.region); renderFilters(); renderTickets(); });
@@ -299,7 +311,12 @@ function renderFilters(){
     $('#fArea').querySelectorAll('button').forEach(b => b.onclick = () => { F.area = b.dataset.a; shown = 12; renderFilters(); renderTickets(); });
     $('#fDisc').querySelectorAll('button').forEach(b => b.onclick = () => { F.disc = b.dataset.d; shown = 12; renderFilters(); renderTickets(); });
     $('#fPop').querySelectorAll('button').forEach(b => b.onclick = () => { F.pop = b.dataset.p; shown = 12; renderFilters(); renderTickets(); });
-    if(F.area || F.disc || F.pop) $('.fmore').open = true;
+    const seg = (id, key, items, attr) => { $(id).innerHTML = `<button aria-pressed="${!F[key]}" data-v="">Any</button>` + items.map(([v, t]) => `<button aria-pressed="${F[key] === v}" data-v="${esc(v)}">${esc(t)} <small>${J.filter(attr(v)).length}</small></button>`).join(''); $(id).querySelectorAll('button').forEach(b => b.onclick = () => { F[key] = b.dataset.v; shown = 12; renderFilters(); renderTickets(); }); };
+    seg('#fType', 'ty', TYPES, v => j => j.ty === v);
+    seg('#fPay', 'pay', PAYS.map(x => [x, x]), v => j => j.pay === v);
+    seg('#fCt', 'ct', CTS.map(x => [x, x]), v => j => (j.ct || []).includes(v));
+    seg('#fAsk', 'ask', ASKS.map(x => [x, x]), v => j => (j.ask || []).includes(v));
+    if(F.area || F.disc || F.pop || F.ty || F.pay || F.ct || F.ask) $('.fmore').open = true;
   }
 }
 function ticket(j, i){
@@ -316,7 +333,7 @@ function renderTickets(){
   current = filtered();
   const box = $('#tickets');
   const where = F.region === 'all' ? 'everywhere' : F.region === 'local' ? 'in Sheffield and South Yorkshire' : F.region === 'uk' ? 'across the UK' : 'outside the UK';
-  $('#jcount').textContent = current.length ? `${current.length} ${current.length === 1 ? 'role' : 'roles'} ${where}${F.line ? ' on the ' + D.strands[F.line].name + ' line' : ''}. Open adverts first.` : '';
+  $('#jcount').textContent = current.length ? `${current.length} ${current.length === 1 ? 'role' : 'roles'} ${where}${F.line ? ' on the ' + D.strands[F.line].name + ' pathway' : ''}. ${F.sort === 'new' ? 'Newest first' : 'Open adverts first'}.` : '';
   if(!current.length){ box.innerHTML = `<p class="jempty">Nothing here yet. New roles are added twice a week. Try <button class="linkbtn" id="jall">everywhere</button> instead.</p>`; $('#jall').onclick = () => { F.region = 'all'; renderFilters(); renderTickets(); }; $('#jmore').hidden = true; return; }
   box.innerHTML = current.slice(0, shown).map(ticket).join('');
   box.querySelectorAll('.tkt').forEach(b => b.onclick = () => openJob(current[+b.dataset.j]));

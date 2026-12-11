@@ -39,10 +39,10 @@ AREAS = [
  ('Performance analysis and data', r'analyst|analysis|\bdata\b|insight|scout|statistic|video|software|engineer|(?<!coach )developer|technolog'),
  ('Welfare and safeguarding', r'welfare|safeguard|player care|performance lifestyle|wellbeing (officer|lead|manager|practitioner)|duty of care|integrity'),
  ('Health and physical activity', r'physical activity|health (improvement|coach|trainer|promotion)|exercise referral|social prescrib|public health|active travel|active (schools|lifestyles|partnership)|wellbeing|prehab|cardiac|pulmonary|healthcare scien|clinical exercise'),
- ('Sport development and community', r'participation|sport development|sports development|community|engagement officer|foundation|inclusion|club development|volunteer'),
+ ('Sport development and community', r'sport for (development|change|good)|social impact|social change|participation|sport development|sports development|community|engagement officer|foundation|inclusion|club development|volunteer'),
  ('Outdoor and adventure', r'outdoor|adventure|climbing|mountain|paddl|watersport|instructor (kayak|canoe|ski|sail)|ski\\b|sailing|forest school'),
  ('Fitness and leisure', r'\bgym\b|fitness|personal train|leisure|lifeguard|swim(ming)? teacher|duty manager|health club'),
- ('Events and operations', r'event|operations|venue|facilit|stadium|ticket|match ?day|logistics'),
+ ('Events, facilities and operations', r'event|operations|venue|facilit|stadium|ticket|match ?day|logistics|grounds(man|person|keeper|staff)?\\b|pitch care|groundsmanship|turf'),
  ('Officiating', r'referee|umpire|official|match official|judge\\b|officiating'),
  ('Sports technology and engineering', r'sports? tech|engineer|product (test|develop|design)|wearable|equipment design|research and development|r&d'),
  ('Marketing, media and communications', r'marketing|media|communications|content|social media|digital|\bpr\b|journalis|broadcast|brand'),
@@ -85,3 +85,25 @@ def tag(a):
     if 'Children and young people' in po and re.search(r'school|teacher|pupil', head): po = [x for x in po if x != 'Elite and professional athletes']
     ds = ds[:4]
     return ds, po[:3], areas(a, ds)
+
+def extras(a):
+    """Pay, contract and what the advert asks for: plain facts from the record, for filtering."""
+    sal = (a.get('salary') or '').lower(); ty = a.get('type') or 'job'; co = (a.get('contract') or '').lower()
+    if re.search(r'unpaid|voluntary|volunteer', sal) or ty == 'volunteer': pay = 'Voluntary'
+    elif re.search(r'expenses', sal) and not re.search(r'\d{3}', sal): pay = 'Expenses only'
+    elif re.search(r'[£$€]|\d{2,}|paid|stipend|salary|per hour|day rate|grade|band', sal): pay = 'Paid'
+    else: pay = 'Not stated'
+    ct = []
+    for name, rx in [('Permanent', r'permanent'), ('Fixed term', r'fixed.?term|temporary|maternity|secondment|\d+ months?'),
+                     ('Full time', r'full.?time'), ('Part time', r'part.?time|\d{1,2}(\.\d)? hours'),
+                     ('Casual or seasonal', r'casual|seasonal|sessional|zero.?hours|freelance|bank\b|summer')]:
+        if re.search(rx, co): ct.append(name)
+    req = ' '.join(a.get('requirements') or []).lower()
+    allq = ' '.join((a.get('requirements') or []) + (a.get('qualifications') or [])).lower()
+    ask = []
+    if re.search(r'any (subject|discipline|degree)|degree in any', req): ask.append('Any degree')
+    if re.search(r'degree in (a )?(sport|exercise|physical|kinesiology|health|related)|sport[- ]related degree|relevant degree|bsc', req): ask.append('Sport-related degree')
+    if re.search(r'master|\bmsc\b|\bma\b|postgraduate|\bphd\b|doctorate|doctoral', req): ask.append('Postgraduate study')
+    if re.search(r'\bhcpc\b|\bqts\b|qualified teacher|registered|registration|chartered|society of sports therapists|\bsst\b|\bbasrat\b|\bnmc\b|gmc', allq): ask.append('Professional registration')
+    if re.search(r'uksca|ascc|coaching (award|licence|qualification)|uefa|ukcc|level [1-4]|cimspa|personal train|gym instructor|first aid|itmmif|nvq|accredit', allq): ask.append('Award or certificate')
+    return pay, ct, ask

@@ -37,15 +37,19 @@
     <div class="viewtabs" role="group" aria-label="How to view jobs" id="jview"></div>
     <div class="jfilters">
       <div class="seg" role="group" aria-label="Where" id="fRegion"></div>
-      <div class="linechips" role="group" aria-label="Career pathway" id="fLine"></div>
+      <p class="flabel">Career pathway (from the map)</p><div class="linechips" role="group" aria-label="Career pathway" id="fLine"></div>
       <div class="seg small" role="group" aria-label="Career stage" id="fStage"></div>
-      <details class="fmore"><summary>Filter by area of work or who you'd work with</summary>
+      <details class="fmore"><summary>More filters: area of work, who you'd work with, pay, contract and more</summary>
         <p class="flabel">Area of work</p><div class="seg small" role="group" aria-label="Area of work" id="fArea"></div>
         <div id="fSciWrap" hidden><p class="flabel">Specialism</p><div class="seg small" role="group" aria-label="Specialism" id="fDisc"></div></div>
         <p class="flabel">Who you'd work with</p><div class="seg small" role="group" aria-label="Who you'd work with" id="fPop"></div>
+        <p class="flabel">Way in</p><div class="seg small" role="group" aria-label="Way in" id="fType"></div>
+        <p class="flabel">Pay</p><div class="seg small" role="group" aria-label="Pay" id="fPay"></div>
+        <p class="flabel">Contract</p><div class="seg small" role="group" aria-label="Contract" id="fCt"></div>
+        <p class="flabel">What the advert asks for</p><div class="seg small" role="group" aria-label="What the advert asks for" id="fAsk"></div>
       </details>
     </div>
-    <div class="jbar"><p class="jcount" id="jcount" aria-live="polite"></p></div>
+    <div class="jbar"><label class="jsearch"><span class="sr-only">Search roles</span><input type="search" id="jq" placeholder="Search roles, employers or places"></label><label class="jsort">Sort <select id="jsort"><option value="">Closing date</option><option value="new">Newest first</option></select></label><button class="linkbtn" id="fFull" aria-pressed="false">Full details only</button><p class="jcount" id="jcount" aria-live="polite"></p></div>
     <div class="tickets" id="tickets"></div>
     <div class="jmapwrap" id="jmapwrap" hidden>
       <div class="seg small" role="group" aria-label="Map area" id="jmapview"><button data-m="local" aria-pressed="false">Sheffield &amp; South Yorkshire</button><button data-m="uk" aria-pressed="true">UK</button><button data-m="world" aria-pressed="false">World</button></div>
