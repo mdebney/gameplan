@@ -64,6 +64,24 @@ for a in j['adverts']:
         'u': a.get('url') or '', 'pw': a.get('pathway') or '', 'sum': summ,
         'n': a.get('progressionNote') or '', 'rq': a.get('requirements') or None, 'de': a.get('desirable') or None,
         'du': a.get('duties') or None, 'qu': a.get('qualifications') or None, 'qa': a.get('qualities') or None, 'co': a.get('contract') or '', 'sk': skill_tag(a), 'ds': [d for d in disc_tag(a)[0] if d in ('Physiology','Biomechanics','Psychology','Nutrition','Strength and conditioning')], 'po': disc_tag(a)[1], 'ar': disc_tag(a)[2], 'pay': job_extras(a)[0], 'ct': job_extras(a)[1], 'ask': job_extras(a)[2], 'so': a.get('source') or '', 'g': geo(loc, PW if region == 'world' else ({k: v for k, v in PUK.items() if k in ('sheffield','rotherham','barnsley','doncaster','conisbrough')} if region == 'local' else PUK)), 'gs': geo_all(loc, PW if region == 'world' else PUK)}.items() if v not in ('', None, [])})
-open(os.path.join(ROOT, 'data/jobs.js'), 'w').write('window.JOBS_DATA=' + json.dumps({'updated': j.get('updated'), 'jobs': out}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+# Safety check: never replace the live jobs file with a broken or much smaller one.
+# If anything looks wrong, stop with an error and leave data/jobs.js untouched, so nothing is committed.
+target = os.path.join(ROOT, 'data/jobs.js')
+problems = []
+if not out: problems.append('no jobs were produced')
+bad = [o.get('t') or '(no title)' for o in out if not (o.get('t') and o.get('e') and o.get('s'))]
+if bad: problems.append(f'{len(bad)} jobs are missing a title, employer or pathway, e.g. {bad[:3]}')
+try:
+    old_txt = open(target).read()
+    old_n = len(json.loads(old_txt[old_txt.index('=') + 1:].rstrip().rstrip(';'))['jobs'])
+except Exception:
+    old_n = 0
+if old_n and len(out) < old_n * 0.9 and '--allow-shrink' not in sys.argv:
+    problems.append(f'job count fell from {old_n} to {len(out)} (records are never deleted, so this suggests a bad data file; pass --allow-shrink if intended)')
+text = 'window.JOBS_DATA=' + json.dumps({'updated': j.get('updated'), 'jobs': out}, ensure_ascii=False, separators=(',', ':')) + ';\n'
+if len(json.loads(text[text.index('=') + 1:].rstrip().rstrip(';'))['jobs']) != len(out): problems.append('output did not round-trip as JSON')
+if problems:
+    sys.exit('SAFETY CHECK FAILED, data/jobs.js was NOT changed and nothing should be committed:\n- ' + '\n- '.join(problems))
+open(target, 'w').write(text)
 from collections import Counter
 print(len(out), Counter(o['r'] for o in out), Counter(o['s'] for o in out))
