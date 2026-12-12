@@ -131,12 +131,12 @@ function flip(el, text, n, delay){
   }
 }
 let W = document.getElementById("boardRows") ? widths() : {d:0, e:0, w:0, cw:0}, rowJobs = [], next = 0;
-function rowHTML(){ return `<span class="b-line"></span><span class="b-dest">${cells('', W.d)}</span><span class="b-emp">${cells('', W.e)}</span>${W.w ? `<span class="b-where">${cells('', W.w)}</span>` : ''}`; }
+function rowHTML(){ return `<span class="sr-only b-name"></span><span class="b-line" aria-hidden="true"></span><span class="b-dest" aria-hidden="true">${cells('', W.d)}</span><span class="b-emp" aria-hidden="true">${cells('', W.e)}</span>${W.w ? `<span class="b-where" aria-hidden="true">${cells('', W.w)}</span>` : ''}`; }
 function setRow(li, j, delay){
   li.querySelector('.b-line').style.background = COLOURS[j.s];
   li.querySelector('.b-line').style.color = textOn(j.s);
   li.querySelector('.b-line').textContent = CODE[j.s];
-  li.setAttribute('aria-label', `${j.t}, ${j.e}, ${j.l || ''}`);
+  li.querySelector('.b-name').textContent = `${j.t}, ${j.e}${j.l ? ', ' + j.l : ''}`;
   flip(li.querySelector('.b-dest'), fit(j.t, W.d), W.d, delay);
   flip(li.querySelector('.b-emp'), fit(j.e, W.e), W.e, delay + 120);
   if(W.w) flip(li.querySelector('.b-where'), fit(j.r === 'world' ? (j.l.split(',').slice(-2, -1)[0] || j.l).replace(/\(.*$/, '') : j.l.split(/[,(]/)[0], W.w), W.w, delay + 240);
