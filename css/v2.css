@@ -730,3 +730,43 @@ body.heroB .stats{margin-top:6px}
 .cn-pq{background:#fff;border:1px solid var(--rule);border-top:4px solid var(--maroon);border-radius:10px;padding:12px 14px;font-size:14px}
 .cn-pq p{margin:6px 0}.cn-pq-lines{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;color:var(--ink-2)}
 .cn-pq-lines .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+/* ---------- How the sector is changing (js/trends.js) ---------- */
+.trends{padding:0 clamp(16px,4vw,48px) 56px;border-top:1px solid var(--rule)}
+.trends .sec-head{padding:56px 0 0}
+.trends .sec-head p{max-width:62ch;color:var(--ink-2);margin:0 0 20px}
+.tr-early{max-width:62ch;margin:0 0 24px;padding:12px 16px;border-left:4px solid var(--amber);background:var(--cream);border-radius:0 var(--r-s) var(--r-s) 0}
+.tr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 28px}
+.tr-stats p{margin:0;padding:14px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r-m)}
+.tr-stats b{display:block;font-family:var(--display);font-weight:900;font-stretch:112%;font-size:clamp(28px,3.2vw,40px);line-height:1;color:var(--maroon);font-variant-numeric:tabular-nums}
+.tr-stats span{display:block;margin-top:6px;font-size:15px;color:var(--ink-2);line-height:1.3}
+.tr-grid2{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin:0 0 36px}
+.tr-fig,.tr-mini{margin:0;padding:16px;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r-m);min-width:0}
+.tr-fig figcaption,.tr-mini figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:0 0 10px}
+.tr-fig figcaption b,.tr-mini figcaption b{font-family:var(--display);font-weight:800;font-stretch:106%;font-size:18px;line-height:1.15;color:var(--ink)}
+.tr-fig figcaption span,.tr-mini figcaption span{font-size:14px;color:var(--ink-2)}
+.tr-svg{display:block;width:100%;height:auto;overflow:visible}
+.tr-grid{stroke:var(--rule);stroke-width:1}
+.tr-base{stroke:var(--ink-2);stroke-width:1}
+.tr-ax{fill:var(--ink-2);font-family:var(--body);font-size:12px}
+.tr-bar{fill:var(--crimson)}
+.tr-bar:hover{fill:var(--maroon)}
+.tr-line{fill:none;stroke:var(--crimson);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.tr-dot{fill:var(--crimson);stroke:var(--panel);stroke-width:2}
+.tr-hbars{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tr-hbars li{display:grid;grid-template-columns:minmax(0,13em) 1fr 4.5em;align-items:center;gap:10px;font-size:14px;line-height:1.25}
+.tr-track{height:12px;background:var(--rule);border-radius:999px;overflow:hidden}
+.tr-track i{display:block;height:100%;background:var(--crimson);border-radius:999px}
+.tr-n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.tr-n small{font-weight:400;color:var(--ink-2)}
+.tr-h{font-family:var(--display);font-weight:800;font-stretch:110%;font-size:clamp(20px,2.2vw,26px);line-height:1.1;margin:0 0 6px;color:var(--maroon)}
+.tr-sub{max-width:62ch;margin:0 0 16px;color:var(--ink-2);font-size:15px}
+.tr-minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:0 0 12px}
+.tr-note{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.tr-table{margin:8px 0 36px;font-size:14px}
+.tr-fig .tr-table{margin:10px 0 0}
+.tr-table summary{cursor:pointer;color:var(--crimson);font-weight:700;width:max-content;max-width:100%}
+.tr-table table{display:block;overflow-x:auto;border-collapse:collapse;margin-top:8px;max-width:100%}
+.tr-table th,.tr-table td{padding:4px 10px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr-tip{position:absolute;z-index:50;pointer-events:none;background:var(--board);color:#fff;font-size:14px;line-height:1.3;padding:6px 10px;border-radius:var(--r-s);box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:260px}
+@media (max-width:560px){.tr-hbars li{grid-template-columns:minmax(0,1fr) 4.5em}.tr-hbars .tr-track{grid-column:1/-1;grid-row:2}}
