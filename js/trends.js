@@ -7,9 +7,9 @@
 'use strict';
 const box = document.getElementById('trends');
 if(!box || !window.YR2) return;
-const {D, esc} = window.YR;
+const {D, esc, ORDER} = window.YR;
 const J = window.YR2.J;
-const MIN_WEEKS = 12, MINPAY = 3;
+const MIN_WEEKS = 12, MINPAY = 5; // same pay rule as the Pay page
 const mode = box.dataset.show || 'auto';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -91,7 +91,7 @@ function mini(host, title, pts, fmt, yMax, note){
 const perWeek = weeks.map(w => jobs.filter(j => weekOf(j.f) === w).length);
 const lastWeek = weeks[weeks.length - 1];
 const local = jobs.filter(j => j.r === 'local').length;
-const strands = Object.keys(D.strands).map(s => ({s, name:D.strands[s].name, n:jobs.filter(j => j.s === s).length, w:jobs.filter(j => j.s === s && weekOf(j.f) === lastWeek).length})).filter(x => x.n).sort((a, b) => b.n - a.n);
+const strands = [...ORDER, 'wider'].filter(s => D.strands[s]).map(s => ({s, name:D.strands[s].name, n:jobs.filter(j => j.s === s).length, w:jobs.filter(j => j.s === s && weekOf(j.f) === lastWeek).length})).filter(x => x.n); // route map order, never ranked
 const STEPS = [['early', 'Starting out'], ['mid', 'Building experience'], ['lead', 'Leading'], ['top', 'Most senior roles']];
 const pay = STEPS.map(([st, label]) => ({label, pts:months.map(m => { const v = jobs.filter(j => j.cs === st && monthOf(j.f) === m).map(j => parsePay(j.p)).filter(Boolean); return {m, v:v.length >= MINPAY ? med(v) : null, n:v.length}; })}));
 const payMax = nice(Math.max(30000, ...pay.flatMap(p => p.pts.map(x => x.v || 0))));
@@ -103,7 +103,7 @@ const pct = v => Math.round(v * 100) + '%';
 const early = weeks.length < MIN_WEEKS;
 box.innerHTML = `
   <div class="sec-head"><h2 id="trendsh">How the sector is changing</h2>
-  <p>Every advert we record is kept and dated, so over time these charts show which careers are hiring, how pay moves and what employers ask for.</p></div>
+  <p>Every advert we record is kept and dated, so over time these charts can show how advertised pay moves and what employers ask for. Advert counts reflect how much we have searched as well as the sector itself, so they are not a measure of how much each career is hiring.</p></div>
   ${early ? `<p class="tr-early" role="note"><b>Early preview.</b> Records started on ${wkLabel(first)} ${day(first).getUTCFullYear()}, so there are only ${weeks.length} week${weeks.length > 1 ? 's' : ''} of data. Trends become meaningful after about ${MIN_WEEKS} weeks.</p>` : ''}
   <div class="tr-stats">
     <p><b>${jobs.length}</b><span>adverts recorded</span></p>
