@@ -148,18 +148,19 @@ function renderMap(animate){
   const anyLbl = el('text', {x:(X.L5 + X.L6S2)/2 + 40, y:yAny - 12, 'text-anchor':'middle', class:'anylbl'}, gLines);
   anyLbl.textContent = "Careers open to any degree: graduate schemes, armed forces, police and more. They don't depend on your electives.";
   // study abroad: an alternative to the Year 2 elective semester, not a stop on any line
-  const ab = el('g', {class:'abroad', tabindex:0, role:'button', 'aria-label':'Or study abroad for Year 2 semester 2'}, svg);
+  const ab = el('g', {class:'abroad', tabindex:0, role:'button', 'aria-label':'Or: study abroad for the semester (Year 2, semester 2)'}, svg);
   gAb.appendChild(ab);
   el('rect', {x:X.L5-34, y:oy0-34, width:68, height:oy1-oy0+52, rx:34}, ab);
   el('text', {x:X.L5, y:oy0-44, 'text-anchor':'middle'}, ab).textContent = 'Or: study abroad for the semester';
   bind(ab, openAbroad);
 
   // origin
-  const og = el('g', {class:'origin', tabindex:0, role:'button', 'aria-label':'Your course core modules'}, svg);
+  const og = el('g', {class:'origin', tabindex:0, role:'button'}, svg);
   el('rect', {x:X.O-22, y:oy0-34, width:44, height:oy1-oy0+68, rx:22}, og);
   const label = D.courses[course].name.replace('BSc (Hons) ','');
   const cy = (oy0+oy1)/2;
-  wrap(label, 22).forEach((ln, i, a) => { const x = X.O + (i - (a.length-1)/2)*17; const t = el('text', {x, y:cy, 'text-anchor':'middle', 'dominant-baseline':'central', transform:`rotate(-90 ${x} ${cy})`}, og); t.textContent = ln; });
+  wrap(label, 22).forEach((ln, i, a) => { const x = X.O + (i - (a.length-1)/2)*17; const t = el('text', {x, y:cy, 'text-anchor':'middle', 'dominant-baseline':'central', transform:`rotate(-90 ${x} ${cy})`}, og); t.textContent = ln + (i < a.length-1 ? ' ' : ''); });
+  og.setAttribute('aria-label', `${label}: your course core modules`);
   bind(og, openOrigin);
 
   // stations
@@ -169,7 +170,7 @@ function renderMap(animate){
       'aria-label': short(stn.m) + (ex ? ', already covered in your core modules' : '') + (k ? `, on ${k} career pathway${k>1?'s':''}` : '')}, gStn);
     el('rect', {x:stn.x-14, y:stn.y-h/2, width:28, height:h, rx:7}, g);
     const lines_ = wrap(short(stn.m), 24);
-    lines_.forEach((ln, i) => { const t = el('text', {x:stn.x, y:stn.y - h/2 - 8 - (lines_.length-1-i)*15, 'text-anchor':'middle', 'paint-order':'stroke', stroke:'#fdfbfc', 'stroke-width':5, 'stroke-linejoin':'round'}, g); t.textContent = ln; });
+    lines_.forEach((ln, i) => { const t = el('text', {x:stn.x, y:stn.y - h/2 - 8 - (lines_.length-1-i)*15, 'text-anchor':'middle', 'paint-order':'stroke', stroke:'#fdfbfc', 'stroke-width':5, 'stroke-linejoin':'round'}, g); t.textContent = ln + (i < lines_.length-1 ? ' ' : ''); });
     g.addEventListener('mouseenter', () => focusOn({lines:stn.thru, stations:[stn.w+'|'+stn.m]}));
     g.addEventListener('mouseleave', clearFocus);
     bind(g, () => { pin({lines:stn.thru, stations:[stn.w+'|'+stn.m], label: short(stn.m)}); openStation(stn.m, stn.w); });
@@ -178,10 +179,11 @@ function renderMap(animate){
   // termini
   [...tOrder, 'wider'].forEach(s => {
     const S = D.strands[s], y = ty[s];
-    const g = el('g', {class:'term', tabindex:0, role:'button', 'data-s':s, 'aria-label': `${S.name}: ${S.roles.length} careers`}, gTerm);
+    const sub = `${S.roles.length} careers` + (window.PGCONN && S.pg.length ? ` · ${window.PGCONN.level(s).short.toLowerCase()}` : '');
+    const g = el('g', {class:'term', tabindex:0, role:'button', 'data-s':s, 'aria-label': `${S.name} ${sub}`}, gTerm);
     el('circle', {cx:X.T, cy:y, r:10, fill:'#fff', stroke:COLOURS[s], 'stroke-width':5}, g);
-    el('text', {x:X.T + 20, y:y + 1, fill:COLOURS[s] === '#5b6770' ? '#4a535a' : COLOURS[s]}, g).textContent = S.name;
-    el('text', {x:X.T + 20, y:y + 19, class:'n'}, g).textContent = `${S.roles.length} careers` + (window.PGCONN && S.pg.length ? ` · ${window.PGCONN.level(s).short.toLowerCase()}` : '');
+    el('text', {x:X.T + 20, y:y + 1, fill:COLOURS[s] === '#5b6770' ? '#4a535a' : COLOURS[s]}, g).textContent = S.name + ' ';
+    el('text', {x:X.T + 20, y:y + 19, class:'n'}, g).textContent = sub;
     g.addEventListener('mouseenter', () => focusOn({lines:[s]}));
     g.addEventListener('mouseleave', clearFocus);
     bind(g, () => { pin({lines:[s]}); openStrand(s); });

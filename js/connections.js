@@ -150,7 +150,7 @@ function connMap(line, list, esc){
     g += `<g class="cn-term"><circle cx="${lx}" cy="${ly[s]}" r="11" fill="#fff" stroke="${COLOURS[s]}" stroke-width="5"/>${l.k !== 'stay' ? `<circle cx="${lx}" cy="${ly[s]}" r="4" fill="${COLOURS[s]}"/>` : ''}<text x="${lx - 20}" y="${ly[s] + 5}" text-anchor="end" class="cn-tl" fill="${COLOURS[s]}">${esc(D.strands[s].short || D.strands[s].name)}</text></g>`; });
   list.forEach(c => { const y = cy[c.id];
     g += `<g class="cn-stop${isSchool(c) ? ' own' : ''}"><rect x="${cx - 12}" y="${y - 9}" width="24" height="18" rx="6"/><text x="${cx + 20}" y="${y + 5}">${esc(c.title)}</text></g>`; });
-  return `<div class="cn-mapwrap"><svg class="cn-map" viewBox="0 0 1100 ${H}" role="img" aria-label="Connections from ${line ? esc(D.strands[line].name) : 'each career pathway'} to postgraduate courses at Hallam">${g}</svg></div>
+  return `<div class="cn-mapwrap" tabindex="0" role="region" aria-label="Connections map (scrolls sideways)"><svg class="cn-map" viewBox="0 0 1100 ${H}" role="img" aria-label="Connections from ${line ? esc(D.strands[line].name) : 'each career pathway'} to postgraduate courses at Hallam">${g}</svg></div>
     <p class="cn-key"><span class="cn-k1"></span> School of Sport and Physical Activity course <span class="cn-k2"></span> Elsewhere at Hallam <span class="cn-k3"></span> Filled centre: further study needed or often asked for</p>`;
 }
 document.addEventListener('DOMContentLoaded', render);
