@@ -122,7 +122,7 @@ function renderPay(){
     const range = ok ? (Math.round(x.lo/1000) === Math.round(x.hi/1000) ? k(x.lo) : `${k(x.lo)}–${k(x.hi)}`) : 'Not enough data yet';
     return `<div class="step" style="--h:${hPct}%;--d:${i * 140}ms">
       <div class="col${ok ? '' : ' none'}"><span class="amt">${range}</span></div>
-      <h4>${x.label}</h4>
+      <h3>${x.label}</h3>
       <p class="n">${ok ? `Typical range from ${x.n} adverts and role profiles${x.max && x.max > x.hi * 1.1 ? `, up to ${k(x.max)}` : ''}` : 'More adverts are added every week'}</p>
       <div class="avail" title="${x.count} adverts"><span style="width:${Math.max(3, Math.round(x.share * 100))}%"></span></div>
       <p class="n">${x.count} of the adverts on this line (${Math.round(x.share * 100)}%)</p>
@@ -213,6 +213,7 @@ function renderPassport(){
       <p class="pp-count"><b>${nStamps}</b> stamp${nStamps === 1 ? '' : 's'} collected</p>
     </div>
     <div class="pp-pages">
+      <h2 class="sr-only">Your passport pages</h2>
       ${STAMPS.map(([g, items]) => `<h3>${g}</h3><div class="stamps">${items.map((it, i) => { const on = pp.stamps[it]; const rot = ((it.length * 37) % 15) - 7;
         return `<button class="stamp${on ? ' on' : ''}" aria-pressed="${!!on}" data-st="${esc(it)}" style="--rot:${rot}deg"><span class="ring"><span class="lbl">${esc(it)}</span>${on ? `<span class="date">${esc(fmtDate(on))}</span>` : ''}</span></button>`; }).join('')}</div>`).join('')}
       <h3>Your skills shape</h3>${radar}${pp.checkins.length ? `<div class="revpick"><h4>Compare with your season reviews</h4><p class="gfnote">Tick up to four reviews to show them on the chart as outlines.</p><ul class="checkins">${pp.checkins.map((c, i) => ({c, i})).reverse().map(({c, i}) => `<li><label><input type="checkbox" data-rv="${i}" ${window.ppShow.includes(i) ? 'checked' : ''}> <b>${esc(revName(c))}</b></label> ${c.stamps} stamps · skills average ${(c.avg + 1).toFixed(1)} out of 5${c.line ? ` · aiming for ${esc(D.strands[c.line] ? D.strands[c.line].name : c.line)}` : ''} <button class="linkbtn" data-rvdel="${i}" aria-label="Delete ${esc(revName(c))}">Delete</button></li>`).join('')}</ul></div>` : ''}${best}${plan}
