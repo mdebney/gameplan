@@ -1,0 +1,65 @@
+/* ---------- Course pathway reports (reports.html, js/reports.js) ---------- */
+.reports{padding:0 clamp(16px,4vw,48px) 56px}
+.reports .sec-head{padding:40px 0 0}
+.reports .sec-head p{max-width:66ch;color:var(--ink-2)}
+.rp-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:8px 0 28px}
+.rp-controls .linechips{flex-wrap:wrap;overflow:visible}
+.rp-controls .linechips button{border-color:var(--rule);color:var(--ink);background:var(--panel)}
+.rp-controls .linechips button[aria-pressed=true]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.rp-doc{max-width:1100px}
+.rp-head{border-top:6px solid var(--maroon);padding-top:18px;margin-bottom:24px}
+.rp-kicker{margin:0;font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--crimson)}
+.rp-head h2{font-family:var(--display);font-weight:900;font-stretch:118%;font-size:clamp(28px,3.6vw,44px);line-height:1;margin:6px 0 10px;color:var(--maroon)}
+.rp-meta{margin:0 0 4px;color:var(--ink-2);font-size:15px;max-width:80ch}
+.rp-sum h3,.rp-line h3{font-family:var(--display);font-weight:800;font-stretch:110%;font-size:clamp(21px,2.3vw,27px);line-height:1.1;margin:0 0 8px;color:var(--maroon)}
+.rp-tablewrap{overflow-x:auto}
+.rp-sum table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.rp-sum th,.rp-sum td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+.rp-sum thead th{font-size:13px;color:var(--ink-2);font-weight:700;border-bottom:2px solid var(--ink-2)}
+.rp-sum tbody th{font-weight:400;white-space:normal;min-width:14em}
+.rp-sum .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.rp-foot{font-size:14px;color:var(--ink-2);margin:8px 0 32px}
+.rp-na{color:var(--ink-2)}
+.rp-line{border-left:6px solid var(--c);background:var(--panel);border-radius:0 var(--r-m) var(--r-m) 0;padding:18px 20px;margin:0 0 18px;box-shadow:0 0 0 1px var(--rule) inset;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.rp-blurb{margin:0 0 14px;color:var(--ink-2);max-width:90ch;font-size:15px}
+.rp-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px}
+.rp-line h4{font-family:var(--display);font-weight:800;font-size:16px;margin:0 0 6px;color:var(--ink)}
+.rp-line h4:not(:first-child){margin-top:14px}
+.rp-mods{margin:0;font-size:14px;line-height:1.4}
+.rp-mods dt{font-weight:700;color:var(--ink-2);margin-top:6px}
+.rp-mods dd{margin:0}
+.rp-list,.rp-jobs{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.35}
+.rp-list li{margin-bottom:4px}
+.rp-jobs li{margin-bottom:10px}
+.rp-jobs a{font-weight:700}
+.rp-jobs span{display:block;color:var(--ink-2)}
+.rp-pay{margin:0;padding:0;list-style:none;font-size:14px}
+.rp-pay li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--rule)}
+.rp-pay b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp-pay .rp-na{font-weight:400}
+.rp-asks{margin:0;font-size:14px}
+.rp-more{margin:6px 0 0;font-size:14px}
+@media print{
+  .pg-reports .rp-noprint,.pg-reports .rline{display:none!important}
+  .pg-reports .reports{padding:0}
+  .pg-reports .top,.pg-reports footer{display:none!important}
+  .rp-doc{max-width:none}
+  .rp-head{break-after:avoid;margin-bottom:10px;padding-top:8px}
+  .rp-head h2{font-size:24px}
+  .rp-meta,.rp-foot{font-size:10px}
+  .rp-sum table{font-size:10px}
+  .rp-sum th,.rp-sum td{padding:2px 6px}
+  .rp-foot{margin-bottom:10px}
+  .rp-line,.rp-sum{break-inside:avoid}
+  .rp-line{padding:8px 10px;margin:0 0 8px;box-shadow:0 0 0 1px var(--rule) inset}
+  .rp-line h3,.rp-sum h3{font-size:15px;margin-bottom:2px}
+  .rp-blurb{font-size:10px;margin-bottom:6px}
+  .rp-cols{grid-template-columns:1.3fr 1fr 1.2fr;gap:6px 16px}
+  .rp-line h4{font-size:11px;margin-bottom:2px}
+  .rp-line h4:not(:first-child){margin-top:6px}
+  .rp-mods,.rp-list,.rp-jobs,.rp-pay,.rp-asks,.rp-more{font-size:9.5px;line-height:1.3}
+  .rp-mods dt{margin-top:2px}
+  .rp-pay li{padding:1px 0}
+  .rp-jobs li{margin-bottom:4px}
+  .rp-jobs a{color:var(--ink);text-decoration:none}
+}

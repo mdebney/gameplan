@@ -108,6 +108,7 @@ function payData(s){
       ex: (fromJobs.length ? fromJobs.sort((a, b) => b.v[1] - a.v[1]).map(x => x.j) : jobsHere).slice(0, 3)};
   });
 }
+window.YR_PAY = {payData, STEPS, MINPAY, parsePay, k}; // shared with js/reports.js
 let payLine = (() => { const l = new URLSearchParams(location.search).get('line'); return (l && D.strands[l]) ? l : (window.YR2.quizTops()[0] || randomLine()); })();
 function renderPay(){
   const box = $('#payladder'); if(!box) return;
