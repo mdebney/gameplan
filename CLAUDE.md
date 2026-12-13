@@ -2,6 +2,17 @@
 
 Game Plan is an interactive careers and electives guide for students and applicants in the School of Sport and Physical Activity, Sheffield Hallam University. It is a guidance resource, not a job site, and it is built up over time: records are kept as dated examples of what the sector offers, not as a snapshot. Owner: Dr Matt Debney. Status: draft for review by course leaders.
 
+## Principles (from Matt; apply to every change)
+- **A guide, not a set route.** Never imply that a module, elective or course guarantees a job, or that any choice rules a career out. Use soft wording such as "relates well to" and "can help".
+- **Not a job site.** No "open now" or "apply now" filters, counts or columns, and no closing-date countdowns. Adverts are dated examples of what the sector asks for.
+- **No leaderboards.** Do not rank pathways, courses or careers by number of adverts, pay or popularity. List pathways in the route map order (`ORDER` in `js/app.js`) unless there is a stated reason.
+- **Balanced across all six courses** (SES, SEH, ST, SC, PESS, SBM). Do not lean towards Sport and Exercise Science.
+- **Cover the whole sector**, including everything CIMSPA covers. The job data reflects how much has been searched so far, not the size of the sector: do not let gaps in the data limit categories, and do not present advert counts as a measure of how much a career is hiring.
+- **Pay must be honest.** A pay step needs at least 5 figures (`MINPAY` in `js/features.js`); show "Not enough data yet" rather than a thin figure. Leave out open-ended ranges and self-employed figures. Career steps come from each advert's own detail (`careerStep`), judged per pathway, never from title words alone.
+- **Customer-facing.** No internal details (review dates, staff discussions, unconfirmed plans). The School's own postgraduate courses come first where relevant; be transparent about routes outside Hallam without leaning on them.
+- **Unpaid roles** are shown plainly, without endorsement.
+- **Current status:** staff preview until about February 2027, while the dataset builds. Features can be tried, but anything based on job counts or trends must say how early the data is.
+
 ## How the site is built
 - Static HTML, CSS and JavaScript. No build step, no server, no frameworks. Hosted on GitHub Pages from `main`.
 - Content lives in `data/` (see README). Change content there, not by hard-coding it into pages.
@@ -24,6 +35,7 @@ Game Plan is an interactive careers and electives guide for students and applica
 
 ## Working on changes
 - Work on a branch and open a pull request for Matt to review. Do not push to `main`, except for the scheduled job runs, which commit `data/jobs.js` only.
+- Every pull request must let Matt judge it without reading code: a plain-English description of what changes for students and staff, the pages to check, and before-and-after screenshots at phone and laptop widths. Flag anything that touches the principles above.
 - Before opening a pull request, open the changed pages in a browser at phone (390px) and laptop (1366px) widths. Check for script errors, broken internal links, sideways scrolling of the page itself, and run an axe accessibility check.
 - Keep the look consistent: reuse the existing CSS in `css/site.css` and `css/v2.css` and the fonts in `fonts/`.
 - Commit messages start with the page or area changed, for example "Pay: ..." or "Connections: ...".
