@@ -6,7 +6,7 @@
 const box = document.getElementById('report');
 if(!box || !window.YR || !window.YR2 || !window.YR_PAY) return;
 const {D, COLOURS, ORDER, esc} = window.YR;
-const {J, isOpen, textOn, fmtDate} = window.YR2;
+const {J, textOn, fmtDate} = window.YR2;
 const {payData, MINPAY, k} = window.YR_PAY;
 const LINES = [...ORDER, 'wider'].filter(s => D.strands[s]);
 const COURSES = Object.keys(D.courses);
@@ -20,17 +20,17 @@ const updated = (window.JOBS_DATA || {}).updated || '';
 let course = (() => { const c = new URLSearchParams(location.search).get('course'); return COURSES.includes(c) ? c : COURSES[0]; })();
 
 function lineInfo(s){
-  const all = J.filter(j => j.s === s), open = all.filter(isOpen);
+  const all = J.filter(j => j.s === s);
   const pay = payData(s);
   const asks = ASKS.map(a => ({a, n: all.filter(j => (j.ask || []).includes(a)).length})).filter(x => x.n).sort((a, b) => b.n - a.n);
-  // open jobs, Sheffield area first, then newest
-  const ex = open.slice().sort((a, b) => (a.r === 'local' ? 0 : 1) - (b.r === 'local' ? 0 : 1) || (b.f || '').localeCompare(a.f || '')).slice(0, 3);
-  return {s, all, open, pay, asks, ex};
+  // example adverts: complete records first, Sheffield area first, then newest
+  const ex = all.filter(j => j.du).concat(all.filter(j => !j.du)).slice().sort((a, b) => (a.r === 'local' ? 0 : 1) - (b.r === 'local' ? 0 : 1) || (b.f || '').localeCompare(a.f || '')).slice(0, 3);
+  return {s, all, pay, asks, ex};
 }
 
 function render(){
   const C = D.courses[course], excluded = new Set(C.excluded || []);
-  const lines = LINES.map(lineInfo).sort((a, b) => (a.s === 'wider') - (b.s === 'wider') || b.all.length - a.all.length);
+  const lines = LINES.map(lineInfo); // route map order, never ranked
   document.querySelectorAll('#rpcourses button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === course));
   const url = new URL(location.href); url.searchParams.set('course', course); history.replaceState(null, '', url);
 
@@ -47,10 +47,10 @@ function render(){
       <h3 id="rpsumh">At a glance</h3>
       <div class="rp-tablewrap" tabindex="0" role="region" aria-label="At a glance table (scrolls sideways on small screens)">
       <table>
-        <thead><tr><th scope="col">Career pathway</th><th scope="col">Adverts recorded</th><th scope="col">Open now</th><th scope="col">Starting out</th><th scope="col">Building experience</th><th scope="col">Leading</th></tr></thead>
-        <tbody>${lines.map(l => `<tr><th scope="row"><span class="dot" style="background:${COLOURS[l.s] || '#888'}" aria-hidden="true"></span><a href="#rp-${l.s}">${esc(D.strands[l.s].name)}</a></th><td>${l.all.length}</td><td>${l.open.length}</td>${l.pay.slice(0, 3).map(x => `<td>${range(x) || '<span class="rp-na">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody>
+        <thead><tr><th scope="col">Career pathway</th><th scope="col">Adverts recorded</th><th scope="col">Starting out</th><th scope="col">Building experience</th><th scope="col">Leading</th></tr></thead>
+        <tbody>${lines.map(l => `<tr><th scope="row"><span class="dot" style="background:${COLOURS[l.s] || '#888'}" aria-hidden="true"></span><a href="#rp-${l.s}">${esc(D.strands[l.s].name)}</a></th><td>${l.all.length}</td>${l.pay.slice(0, 3).map(x => `<td>${range(x) || '<span class="rp-na">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody>
       </table></div>
-      <p class="rp-foot">Pay is the typical advertised range (needs ${MINPAY} or more adverts or role profiles). A dash means there isn't enough data yet.</p>
+      <p class="rp-foot">Pay is the typical advertised range (needs ${MINPAY} or more adverts or role profiles). A dash means there isn't enough data yet. Advert counts show how many adverts we have recorded so far, not how much each career is hiring.</p>
     </section>
 
     ${lines.map(l => {
@@ -72,8 +72,8 @@ function render(){
             ${l.asks.length ? `<h4>What adverts ask for</h4><p class="rp-asks">${l.asks.map(a => `${esc(a.a)} <b>${Math.round(a.n / l.all.length * 100)}%</b>`).join(' · ')}</p>` : ''}
           </div>
           <div>
-            <h4>Real jobs open now</h4>
-            ${l.ex.length ? `<ul class="rp-jobs">${l.ex.map(j => `<li><a href="${esc(j.u || 'jobs.html')}" rel="noopener">${esc(j.t)}</a><span>${esc(j.e || '')}${j.l ? `, ${esc(j.l)}` : ''}</span>${j.p ? `<span>${esc(j.p)}</span>` : ''}${j.c ? `<span>Closes ${fmtDate(j.c)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="rp-na">None open right now. Check the Real jobs page for recent examples.</p>'}
+            <h4>Example adverts</h4>
+            ${l.ex.length ? `<ul class="rp-jobs">${l.ex.map(j => `<li><a href="${esc(j.u || 'jobs.html')}" rel="noopener">${esc(j.t)}</a><span>${esc(j.e || '')}${j.l ? `, ${esc(j.l)}` : ''}</span>${j.p ? `<span>${esc(j.p)}</span>` : ''}${j.f ? `<span>Recorded ${fmtDate(j.f)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="rp-na">No adverts recorded on this pathway yet.</p>'}
             <p class="rp-more"><a href="jobs.html">${l.all.length} adverts recorded on this pathway</a></p>
           </div>
         </div>
