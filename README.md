@@ -6,7 +6,7 @@ Interactive careers and electives guide for students and applicants in the Schoo
 - Content lives in `data/`:
   - `data.js`: courses, electives, career lines, career profiles and postgraduate courses
   - `jobs.js`: real job summaries from the weekly job search
-  - `modules.js`: elective module summaries (add module leader video links here)
+  - `modules.js`: elective module summaries (add module leader video links here: `video` for the public 2–3 minute taster, `videoFull` for the Hallam-only full video)
   - `stories.js`: graduate stories (only with written consent), the story form link and the site address
   - `glossary.js`: plain-English explanations of terms
 - Nothing about students is stored: quiz results and the skills passport stay in the student's own browser.

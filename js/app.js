@@ -310,10 +310,11 @@ function openStrand(s){
 function moduleInfo(m){
   const MI = window.MODULES && window.MODULES.m[m]; if(!MI) return '';
   let h = MI.video ? `<div class="video"><iframe src="${esc(MI.video)}" title="Module leader video: ${esc(m)}" allowfullscreen loading="lazy"></iframe></div>` : '';
+  if(MI.videoFull) h += `<p><a class="btn" href="${esc(MI.videoFull)}" target="_blank" rel="noopener">Watch the full module video (Hallam login needed)<span class="sr-only">, opens in a new tab</span></a></p>`;
   h += `<h3>About this module</h3><p>${esc(MI.aim)}</p><p class="mfacts"><span>${MI.cr || 20} credits</span><span>Assessed by ${esc(MI.a.toLowerCase())}</span></p>`;
   if(MI.t.length) h += `<h3>You'll study topics such as</h3><ul class="plain">${MI.t.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   if(window.YR2){ const sk = Object.entries(window.YR2.SKILL_MOD).filter(([, ms]) => ms.includes(m)).map(([s]) => s); if(sk.length) h += `<h3>Skills it builds</h3><div class="chips">${sk.map(s => `<span class="chip" style="cursor:default">${esc(s)}</span>`).join('')}</div>`; }
-  h += `<p class="sources">Summary based on the Sheffield Hallam course page (2027 entry). Content can change, so check the <a href="${esc(window.MODULES.source)}" target="_blank" rel="noopener">course page</a>. ${MI.video ? '' : 'A short video from the module leader is coming.'}</p>`;
+  h += `<p class="sources">Summary based on the Sheffield Hallam course page (2027 entry). Content can change, so check the <a href="${esc(window.MODULES.source)}" target="_blank" rel="noopener">course page</a>. ${MI.video ? '' : 'A short taster video from the module leader is coming.'}</p>`;
   return h;
 }
 function openStation(m, w){
