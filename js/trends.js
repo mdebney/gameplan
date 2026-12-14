@@ -31,12 +31,17 @@ function parsePay(p){ // same rule as the Pay page: annual salaries only
 const all = J.filter(j => j.f);
 if(!all.length) return;
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
-const firstFound = all.reduce((m, j) => j.f < m ? j.f : m, all[0].f), lastFound = all.reduce((m, j) => j.f > m ? j.f : m, all[0].f);
-// Adverts that had already closed before regular recording began are kept as dated examples,
-// but they were gathered selectively (for example a look back at pre-season football recruitment),
-// so they would skew both the weekly counts and the month-by-month trends. Leave them out of the charts.
-const jobs = all.filter(j => !(isDate(j.c) && j.c < weekOf(firstFound)));
+// Trends start when the regular twice-weekly job searches began. Before that the dataset was being set up:
+// large one-off sweeps that found far more adverts per week than the regular searches will, which would skew the charts.
+const TREND_START = '2026-12-14';
+const lastFound = all.reduce((m, j) => j.f > m ? j.f : m, all[0].f);
+// Leave out adverts found during set-up, and adverts that had already closed before trends start
+// (older examples gathered selectively, for example a look back at pre-season football recruitment).
+// Both stay on the site as dated examples; they are just not counted here.
+const jobs = all.filter(j => j.f >= TREND_START && !(isDate(j.c) && j.c < TREND_START));
 const older = all.length - jobs.length;
+if(!jobs.length){ box.hidden = true; return; }
+const firstFound = TREND_START;
 // The month an advert counts in: its closing date when we have one (the advert was open then),
 // otherwise the date we found it. A closing date after our latest records counts as the date found.
 const when = j => isDate(j.c) && j.c <= lastFound ? j.c : j.f;
@@ -114,10 +119,10 @@ const early = weeks.length < MIN_WEEKS;
 box.innerHTML = `
   <div class="sec-head"><h2 id="trendsh">How the sector is changing</h2>
   <p>Every advert we record is kept and dated, so over time these charts can show how advertised pay moves and what employers ask for. Advert counts reflect how much we have searched as well as the sector itself, so they are not a measure of how much each career is hiring.</p>
-  ${older ? `<p class="tr-sub">These charts cover adverts that were still open when records started in the week of ${wkLabel(first)} ${day(first).getUTCFullYear()}. ${older} older adverts that had already closed are kept as examples elsewhere on the site but are not counted here.</p>` : ''}</div>
-  ${early ? `<p class="tr-early" role="note"><b>Early preview.</b> Records started on ${wkLabel(first)} ${day(first).getUTCFullYear()}, so there are only ${weeks.length} week${weeks.length > 1 ? 's' : ''} of data. Trends become meaningful after about ${MIN_WEEKS} weeks.</p>` : ''}
+  ${older ? `<p class="tr-sub">These charts start from the week of ${wkLabel(first)} ${day(first).getUTCFullYear()}, when regular twice-weekly searches began. The ${older} adverts gathered while the site was being set up, or that had already closed by then, stay on the site as examples but are not counted here.</p>` : ''}</div>
+  ${early ? `<p class="tr-early" role="note"><b>Early preview.</b> Records started on ${wkLabel(first)} ${day(first).getUTCFullYear()}, so there ${weeks.length > 1 ? 'are' : 'is'} only ${weeks.length} week${weeks.length > 1 ? 's' : ''} of data. Trends become meaningful after about ${MIN_WEEKS} weeks.</p>` : ''}
   <div class="tr-stats">
-    <p><b>${jobs.length}</b><span>adverts recorded while open</span></p>
+    <p><b>${jobs.length}</b><span>adverts recorded since regular searches began</span></p>
     <p><b>${weeks.length}</b><span>week${weeks.length > 1 ? 's' : ''} of records</span></p>
     <p><b>${perWeek[perWeek.length - 1]}</b><span>found in the week of ${wkLabel(lastWeek)}</span></p>
     <p><b>${Math.round(local / jobs.length * 100)}%</b><span>in Sheffield and South Yorkshire</span></p>
