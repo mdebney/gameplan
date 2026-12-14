@@ -15,12 +15,12 @@ const DISCOUNT = (PG.schemes || []).find(s => /discount/.test(s.id));
 const NEED = {
   teach: "To teach in most state schools in England you need Qualified Teacher Status (QTS). A PGCE with QTS is the most common route; school-based and apprenticeship routes also exist. Coaching, school sport and further education roles do not always need it.",
   psych: "To become a registered sport and exercise psychologist you take a master's like Hallam's (accredited by the BPS and endorsed by CASES), then two to four years of supervised training before HCPC registration. Your first degree decides the training route: with a BPS-accredited psychology degree you can take the BPS route (QSEP Stage 2); with a sport and exercise science degree you take the CASES route (SEPAR), which asks you to show some core psychology knowledge. Welfare, safeguarding and player care roles usually do not need this.",
-  clinical: "Physiotherapy, occupational therapy, dietetics and nursing all need a pre-registration course before you can register and practise. From 2027, registering as a clinical exercise physiologist will need an accredited master's in clinical exercise physiology. Many exercise referral and healthcare science support roles do not need further study."
+  clinical: "Physiotherapy, occupational therapy, dietetics and nursing all need a pre-registration course before you can register and practise. From 2027, registering as a clinical exercise physiologist will need an accredited master's in clinical exercise physiology. Many exercise referral and healthcare science support roles do not need further study. If injury and rehabilitation in sport is what interests you, a sports therapy master's is another option alongside physiotherapy."
 };
 const WHY = {
   research: "University lecturing and research roles usually ask for a PhD, or for you to be working towards one. Any of the master's courses can be a step towards research, through its research methods training and independent project. Technician and research assistant roles often ask for a degree or master's.",
   perf: "Many applied sport science and strength and conditioning roles ask for a master's, often alongside accreditation such as CASES or UKSCA. Internships and entry roles often do not.",
-  therapy: "Sports therapists can practise with a degree accredited by The Society of Sports Therapists, such as Hallam's BSc Sports Therapy. Changing to physiotherapy needs a pre-registration master's.",
+  therapy: "Sports therapists can practise with a degree accredited by The Society of Sports Therapists (SST), such as Hallam's BSc Sports Therapy. Graduates of other sport degrees can qualify through an SST-accredited sports therapy master's, a conversion course offered at some other universities. Physiotherapy is a separate profession and needs a pre-registration master's.",
   analysis: "Most analyst roles ask for a degree, a portfolio and software skills. A master's can help with data science and research-heavy roles."
 };
 /* Transparency: routes that sit outside Hallam, said plainly and briefly */
@@ -32,7 +32,7 @@ const BEYOND_HALLAM = {
   coach: "Hallam does not run a sport coaching master's. For most coaches, governing body coaching awards and experience are the main route.",
   teach: "Besides a university PGCE, you can train through school-based routes or a teacher degree apprenticeship.",
   clinical: "The accredited clinical exercise physiology master's needed for AHCS registration is offered at other universities; Hallam does not currently list one. The route for experienced practitioners without it closes on 31 December 2026.",
-  therapy: "Pitch-side work usually also needs a sport-specific pre-hospital care award, such as RFU PHICIS or the FA's ITMMiF. Sport science graduates who want to become sports therapists can convert through a sports therapy master's at other universities."
+  therapy: "Pitch-side work usually also needs a sport-specific pre-hospital care award, such as RFU PHICIS or the FA's ITMMiF. Hallam does not run a sports therapy master's; SST-accredited conversion master's are offered at some other universities."
 };
 /* Professional qualifications: gained while working or alongside study, not university courses.
    Facts from the CASES careers guide (2026) and the professional bodies. */
