@@ -449,3 +449,7 @@ function strandMix(){
 }
 window.YR = {openStation, moduleInfo, excluded, route: () => route, D, COLOURS, ORDER, WINDOWS, short, panel, openStrand, openRole, focusOn, clearFocus, pin, esc, strandMix, state: () => ({course, route}), courseName: () => D.courses[course].name.replace('BSc (Hons) ','')};
 })();
+/* Phones: show the whole route map on screen; pinch to zoom in */
+(function(){ const b = document.getElementById('mapFit'), w = document.querySelector('.mapwrap'); if(!b || !w) return;
+  b.onclick = () => { const on = !w.classList.contains('fit'); w.classList.toggle('fit', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'go back to the full-size map' : 'fit the whole map on screen'; };
+})();

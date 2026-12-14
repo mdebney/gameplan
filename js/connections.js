@@ -57,9 +57,9 @@ function stats(s){
 }
 function level(s){
   const st = stats(s);
-  if(NEED[s]) return {k:'need', label:"You'll need to change for some roles", short:'Change for some roles', why: NEED[s], st};
-  if(st.of >= 10 && st.pct >= 25) return {k:'often', label:'A connection often helps', short:'Connection often helps', why: WHY[s] || '', st};
-  return {k:'stay', label:'Most people stay on this train', short:'Most stay on this train', why: WHY[s] || "Most roles on this pathway ask for a degree and experience rather than further study. A master's can still help you specialise, move up or change direction.", st};
+  if(NEED[s]) return {k:'need', label:'Some roles need further study', short:'Some roles need further study', why: NEED[s], st};
+  if(st.of >= 10 && st.pct >= 25) return {k:'often', label:'Further study often helps', short:'Further study often helps', why: WHY[s] || '', st};
+  return {k:'stay', label:'Most people go straight into work', short:'Most go straight into work', why: WHY[s] || "Most roles on this pathway ask for a degree and experience rather than further study. A master's can still help you specialise, move up or change direction.", st};
 }
 const badges = c => (c.accreditation || []).map(a => /CASES/.test(a) ? 'CASES endorsed' : /British Psychological Society|BPS/.test(a) ? 'BPS accredited' : /IUSCA/.test(a) ? 'IUSCA accredited' : /NMC/.test(a) ? 'NMC approved' : /HCPC/.test(a) ? 'HCPC approved' : '').filter((x, i, a) => x && a.indexOf(x) === i);
 const coursesFor = s => (D.strands[s] && D.strands[s].pg || []).map(byId).filter(Boolean).sort((a, b) => isSchool(b) - isSchool(a));
@@ -76,22 +76,25 @@ function render(){
   const draw = () => {
     const lv = line ? level(line) : null;
     const list = line ? coursesFor(line) : COURSES.slice().sort((a, b) => isSchool(b) - isSchool(a));
-    const chips = `<div class="cn-lines" role="group" aria-label="Choose a career pathway"><button aria-pressed="${!line}" data-cl="">All pathways</button>${LINES.map(s => `<button aria-pressed="${line === s}" data-cl="${s}" style="--c:${COLOURS[s]}${line === s ? ';color:' + window.YR2.textOn(s) : ''}"><span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].name)}</button>`).join('')}</div>`;
-    const check = lv ? `<div class="cn-check cn-${lv.k}"><p class="cn-q">Do I need to change at ${esc(D.strands[line].name)}?</p><p class="cn-a">${esc(lv.label)}</p><p>${esc(lv.why)}</p>${BEYOND_HALLAM[line] ? `<p class="cn-beyond"><b>Beyond Hallam:</b> ${esc(BEYOND_HALLAM[line])}</p>` : ''}${lv.st.of ? `<p class="cn-data">${lv.st.n} of the ${lv.st.of} adverts we have found on this pathway asked for postgraduate study.</p>` : ''}</div>`
+    const chips = `<div class="cn-pick"><label for="cnPick">Career pathway</label><select id="cnPick"><option value="">All pathways</option>${LINES.map(s => `<option value="${s}"${line === s ? ' selected' : ''}>${esc(D.strands[s].name)}</option>`).join('')}</select></div>`;
+    const check = lv ? `<div class="cn-check cn-${lv.k}"><p class="cn-q">Do I need further study for ${esc(D.strands[line].name)}?</p><p class="cn-a">${esc(lv.label)}</p><p>${esc(lv.why)}</p>${BEYOND_HALLAM[line] ? `<p class="cn-beyond"><b>Beyond Hallam:</b> ${esc(BEYOND_HALLAM[line])}</p>` : ''}${lv.st.of ? `<p class="cn-data">${lv.st.n} of the ${lv.st.of} adverts we have found on this pathway asked for postgraduate study.</p>` : ''}</div>`
       : `<div class="cn-overview">${LINES.map(s => { const l = level(s); return `<button class="cn-ov cn-${l.k}" data-cl="${s}" style="--c:${COLOURS[s]}"><span class="dot" style="background:${COLOURS[s]}"></span><b>${esc(D.strands[s].short || D.strands[s].name)}</b><span>${esc(l.short)}</span></button>`; }).join('')}</div>`;
     box.innerHTML = `${chips}${check}
       <h2 class="cn-h">Connections${line ? ' from ' + esc(D.strands[line].name) : ''}</h2>
       ${line && NARROW.matches ? connMapNarrow(line, list, esc) : connMap(line, list, esc)}
       ${DISCOUNT ? `<div class="cn-disc"><b>Money off for Hallam graduates.</b> ${esc(DISCOUNT.summary)} It does not apply to PGCE or MPhil courses. <a href="${esc(DISCOUNT.url)}" target="_blank" rel="noopener">Check eligibility</a></div>` : ''}
+      <div class="cn-disc cn-fund"><b>Paying for postgraduate study.</b> Home students can usually get a government Postgraduate Master's Loan towards fees and living costs. Some courses have their own funding instead, such as teacher training bursaries or the NHS Learning Support Fund. <a href="https://www.shu.ac.uk/study-here/postgraduate/loans" target="_blank" rel="noopener">Loans and funding at Hallam</a> · <a href="https://www.gov.uk/masters-loan" target="_blank" rel="noopener">Master's Loan on GOV.UK</a></div>
       ${profBlock(line, esc)}
-      <h2 class="cn-h">Connections board</h2>
-      <div class="board cn-board"><div class="board-top"><span class="board-title">Connecting services</span><span class="board-from">from Hallam${line ? ', ' + esc(D.strands[line].name) : ''}</span></div>
-      <table class="cn-tab"><thead><tr><th scope="col">Service</th><th scope="col">Departs</th><th scope="col">Journey</th><th scope="col">Calling at</th><th scope="col"><span class="sr">Compare</span></th></tr></thead><tbody>
+      <h2 class="cn-h">All courses at a glance</h2>
+      <div class="board cn-board"><div class="board-top"><span class="board-title">Postgraduate courses</span><span class="board-from">from Hallam${line ? ', ' + esc(D.strands[line].name) : ''}</span></div>
+      <table class="cn-tab"><thead><tr><th scope="col">Course</th><th scope="col">Starts</th><th scope="col">Length</th><th scope="col">Can lead to</th><th scope="col"><span class="sr">Compare</span></th></tr></thead><tbody>
       ${list.map(c => `<tr class="${isSchool(c) ? 'own' : ''}"><td><button class="cn-open" data-cid="${c.id}">${esc(c.title)}</button>${isSchool(c) ? '<span class="cn-own">School of Sport and Physical Activity</span>' : '<span class="cn-else">Elsewhere at Hallam</span>'}${badges(c).map(b => `<span class="cn-badge">${b}</span>`).join('')}</td><td>${esc((c.startDates || [])[0] || '')}</td><td>${esc(c.length || '')}</td><td>${esc((c.leadsTo || []).slice(0, 3).join(', '))}</td><td><label class="cn-cmp"><input type="checkbox" data-cmp="${c.id}" ${cmp.includes(c.id) ? 'checked' : ''}> Compare</label></td></tr>`).join('')}
       </tbody></table></div>
       <div id="cnTicket"></div>
       ${compare(esc)}`;
-    box.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { line = b.dataset.cl; cmp = []; draw(); history.replaceState(null, '', line ? '?line=' + line + '#conn' : location.pathname + '#conn'); });
+    const pick = l => { line = l; cmp = []; draw(); history.replaceState(null, '', line ? '?line=' + line + '#conn' : location.pathname + '#conn'); };
+    box.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { pick(b.dataset.cl); const p = document.getElementById('cnPick'); if(p) p.focus(); });
+    const sel = document.getElementById('cnPick'); if(sel) sel.onchange = () => { pick(sel.value); document.getElementById('cnPick').focus(); };
     box.querySelectorAll('[data-cid]').forEach(b => b.onclick = () => ticket(b.dataset.cid, esc));
     box.querySelectorAll('[data-cmp]').forEach(b => b.onchange = () => { const id = b.dataset.cmp; cmp = b.checked ? [...cmp.filter(x => x !== id), id].slice(-2) : cmp.filter(x => x !== id); draw(); const el = document.getElementById('cnCompare'); if(el && cmp.length === 2) el.scrollIntoView({behavior:'smooth', block:'nearest'}); });
   };
@@ -109,7 +112,7 @@ function render(){
       ${row('Where', c => isSchool(c) ? 'School of Sport and Physical Activity' : 'Elsewhere at Hallam')}
       ${row('Length', c => esc(c.length || ''))}${row('Study mode', c => esc(c.mode || ''))}${row('Fees', c => esc(c.fees || ''))}
       ${row('Hallam graduate discount', c => DISCOUNT && (DISCOUNT.appliesTo || []).includes(c.id) ? 'Yes, if eligible' : 'Not listed for this course')}
-      ${row('Entry', c => li(c.entryRequirements))}${row('Accreditation', c => li(c.accreditation))}${row('Calling at', c => li(c.leadsTo))}
+      ${row('Entry', c => li(c.entryRequirements))}${row('Accreditation', c => li(c.accreditation))}${row('Can lead to', c => li(c.leadsTo))}
       </tbody></table></div>`;
   }
   function ticket(id, esc){
@@ -117,12 +120,12 @@ function render(){
     const li = x => x && x.length ? '<ul>' + x.map(i => `<li>${esc(typeof i === 'string' ? i : i.module + (i.why ? ': ' + i.why : ''))}</li>`).join('') + '</ul>' : '';
     const disc = DISCOUNT && (DISCOUNT.appliesTo || []).includes(c.id);
     el.innerHTML = `<div class="cn-ticket" tabindex="-1"><div class="cn-tk-head"><span>${isSchool(c) ? 'School of Sport and Physical Activity' : 'Elsewhere at Hallam'}</span><button class="linkbtn" id="cnClose">Close</button></div>
-      <h3>${esc(c.title)}</h3><p class="cn-tk-meta">${esc(c.mode || '')} · ${esc(c.length || '')} · ${esc(c.campus || '')} · Departs ${esc((c.startDates || [])[0] || 'see course page')}</p>
-      ${c.leadsTo && c.leadsTo.length ? `<h4>Calling at</h4>${li(c.leadsTo)}` : ''}
-      ${c.entryRequirements && c.entryRequirements.length ? `<h4>Boarding requirements</h4>${li(c.entryRequirements)}` : ''}
+      <h3>${esc(c.title)}</h3><p class="cn-tk-meta">${esc(c.mode || '')} · ${esc(c.length || '')} · ${esc(c.campus || '')} · Starts ${esc((c.startDates || [])[0] || 'see course page')}</p>
+      ${c.leadsTo && c.leadsTo.length ? `<h4>Can lead to</h4>${li(c.leadsTo)}` : ''}
+      ${c.entryRequirements && c.entryRequirements.length ? `<h4>Entry requirements</h4>${li(c.entryRequirements)}` : ''}
       ${c.accreditation && c.accreditation.length ? `<h4>Accreditation</h4>${li(c.accreditation)}` : ''}
       ${c.helpfulElectives && c.helpfulElectives.length ? `<h4>Electives that relate well</h4>${li(c.helpfulElectives)}` : ''}
-      ${c.fees ? `<h4>Fare</h4><p>${esc(c.fees)}${disc ? ' Hallam graduates may get £2,000 off a full-time course.' : ''}</p>` : ''}
+      ${c.fees ? `<h4>Fees</h4><p>${esc(c.fees)}${disc ? ' Hallam graduates may get £2,000 off a full-time course.' : ''}</p>` : ''}
       ${c.notes ? `<h4>Good to know</h4><p>${esc(c.notes)}</p>` : ''}
       <p><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">See the course page</a></p><p class="cn-data">Checked on ${esc(PG.researchedOn || '')}. Always confirm details on the course page.</p></div>`;
     document.getElementById('cnClose').onclick = () => { el.innerHTML = ''; };
@@ -159,7 +162,7 @@ function connMap(line, list, esc){
   const H = Math.max(y, top + lines.length * rowH) + 10;
   const lx = 300, cx = 640;
   const ly = {}; const span = (H - top - 20); lines.forEach((s, i) => ly[s] = lines.length === 1 ? (top + (H - top) / 2 - 20) : top + i * (span / Math.max(1, lines.length - 1)));
-  let g = `<text x="${lx}" y="22" text-anchor="end" class="col-h">Your career pathway</text><text x="${cx + 18}" y="22" class="col-h">Connecting course</text>`;
+  let g = `<text x="${lx}" y="22" text-anchor="end" class="col-h">Your career pathway</text><text x="${cx + 18}" y="22" class="col-h">Postgraduate course</text>`;
   if(own.length) g += `<text x="${cx + 18}" y="${top - 18}" class="cn-grp">School of Sport and Physical Activity</text>`;
   if(other.length) g += `<text x="${cx + 18}" y="${otherTop - 18}" class="cn-grp">Elsewhere at Hallam</text>`;
   lines.forEach(s => (D.strands[s].pg || []).forEach(id => { if(cy[id] === undefined) return; const y1 = ly[s], y2 = cy[id], mx = (lx + cx) / 2;
