@@ -770,3 +770,6 @@ body.heroB .stats{margin-top:6px}
 .tr-table th,.tr-table td{padding:4px 10px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tr-tip{position:absolute;z-index:50;pointer-events:none;background:var(--board);color:#fff;font-size:14px;line-height:1.3;padding:6px 10px;border-radius:var(--r-s);box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:260px}
 @media (max-width:560px){.tr-hbars li{grid-template-columns:minmax(0,1fr) 4.5em}.tr-hbars .tr-track{grid-column:1/-1;grid-row:2}}
+
+/* Full module video button sits just under the taster video */
+.video+p{margin-top:14px}

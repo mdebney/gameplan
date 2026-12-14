@@ -1,5 +1,7 @@
 /* Elective module guide. Summaries are paraphrased from Sheffield Hallam course pages (2027 entry), checked December 2026.
-   Module content can change: always check the course page. Module leaders can add a video URL in "video". */
+   Module content can change: always check the course page. Videos from module leaders:
+   - "video": the 2-3 minute taster. Panopto embed link, shared as Public (unlisted). Plays inside the page for everyone, including applicants.
+   - "videoFull": the full module video. Panopto viewer link, shared with Your Organization. Opens in Panopto in a new tab, where Hallam students log in. */
 window.MODULES = {
  source: 'https://www.shu.ac.uk/courses/sport-and-physical-activity/bsc-honours-sport-and-exercise-science/full-time/2027',
  checked: '2026-12-09',
