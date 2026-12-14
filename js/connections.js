@@ -82,7 +82,7 @@ function render(){
     box.innerHTML = `${chips}${check}
       <h2 class="cn-h">Connections${line ? ' from ' + esc(D.strands[line].name) : ''}</h2>
       ${connMap(line, list, esc)}
-      ${DISCOUNT ? `<div class="cn-disc"><b>Hallam graduates travel cheaper.</b> ${esc(DISCOUNT.summary)} It does not apply to PGCE or MPhil courses. <a href="${esc(DISCOUNT.url)}" target="_blank" rel="noopener">Check eligibility</a></div>` : ''}
+      ${DISCOUNT ? `<div class="cn-disc"><b>Money off for Hallam graduates.</b> ${esc(DISCOUNT.summary)} It does not apply to PGCE or MPhil courses. <a href="${esc(DISCOUNT.url)}" target="_blank" rel="noopener">Check eligibility</a></div>` : ''}
       ${profBlock(line, esc)}
       <h2 class="cn-h">Connections board</h2>
       <div class="board cn-board"><div class="board-top"><span class="board-title">Connecting services</span><span class="board-from">from Hallam${line ? ', ' + esc(D.strands[line].name) : ''}</span></div>
