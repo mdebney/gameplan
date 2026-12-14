@@ -81,7 +81,7 @@ function render(){
       : `<div class="cn-overview">${LINES.map(s => { const l = level(s); return `<button class="cn-ov cn-${l.k}" data-cl="${s}" style="--c:${COLOURS[s]}"><span class="dot" style="background:${COLOURS[s]}"></span><b>${esc(D.strands[s].short || D.strands[s].name)}</b><span>${esc(l.short)}</span></button>`; }).join('')}</div>`;
     box.innerHTML = `${chips}${check}
       <h2 class="cn-h">Connections${line ? ' from ' + esc(D.strands[line].name) : ''}</h2>
-      ${connMap(line, list, esc)}
+      ${line && NARROW.matches ? connMapNarrow(line, list, esc) : connMap(line, list, esc)}
       ${DISCOUNT ? `<div class="cn-disc"><b>Money off for Hallam graduates.</b> ${esc(DISCOUNT.summary)} It does not apply to PGCE or MPhil courses. <a href="${esc(DISCOUNT.url)}" target="_blank" rel="noopener">Check eligibility</a></div>` : ''}
       ${profBlock(line, esc)}
       <h2 class="cn-h">Connections board</h2>
@@ -97,7 +97,7 @@ function render(){
   };
   function profBlock(line, esc){
     const list = PROF.filter(p => !line || p.for.includes(line)); if(!list.length) return '';
-    return `<h2 class="cn-h">Professional qualifications${line ? ' on this line' : ''}</h2><p class="cn-hint">These are not university courses. They are gained while working or alongside study, and some employers ask for them.</p>
+    return `<h2 class="cn-h">Professional qualifications${line ? ' on this pathway' : ''}</h2><p class="cn-hint">These are not university courses. They are gained while working or alongside study, and some employers ask for them.</p>
       <div class="cn-prof">${list.map(p => `<div class="cn-pq"><b>${esc(p.t)}</b><p>${esc(p.what)}</p>${line ? '' : `<p class="cn-pq-lines">${p.for.map(s => `<span class="dot" style="background:${COLOURS[s]}"></span>${esc(D.strands[s].short || D.strands[s].name)}`).join(' ')}</p>`}${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Find out more</a>` : ''}</div>`).join('')}</div>`;
   }
   function compare(esc){
@@ -129,6 +129,24 @@ function render(){
     el.querySelector('.cn-ticket').focus(); el.scrollIntoView({behavior:'smooth', block:'nearest'});
   }
   draw();
+  if(NARROW.addEventListener) NARROW.addEventListener('change', () => { if(line) draw(); });
+}
+
+/* Phones: one pathway at the top, with its connecting courses listed down the page, so nothing scrolls sideways */
+const NARROW = window.matchMedia('(max-width:700px)');
+function connMapNarrow(line, list, esc){
+  const own = list.filter(isSchool), other = list.filter(c => !isSchool(c));
+  const W = 400, sx = 22, stopX = 56, rowH = 34; let y = 74;
+  const cy = {}; own.forEach(c => { cy[c.id] = y; y += rowH; }); if(own.length && other.length) y += 30; const otherTop = y; other.forEach(c => { cy[c.id] = y; y += rowH; });
+  const H = y + 4, col = COLOURS[line], l = level(line), sy = 22;
+  let g = `<g class="cn-term"><circle cx="${sx}" cy="${sy}" r="11" fill="#fff" stroke="${col}" stroke-width="5"/>${l.k !== 'stay' ? `<circle cx="${sx}" cy="${sy}" r="4" fill="${col}"/>` : ''}<text x="${sx + 22}" y="${sy + 5}" class="cn-tl" fill="${col}">${esc(D.strands[line].name)}</text></g>`;
+  if(own.length) g += `<text x="${stopX + 22}" y="${74 - 18}" class="cn-grp">School of Sport and Physical Activity</text>`;
+  if(other.length) g += `<text x="${stopX + 22}" y="${otherTop - 18}" class="cn-grp">Elsewhere at Hallam</text>`;
+  list.forEach(c => { const yy = cy[c.id];
+    g = `<path d="M${sx},${sy + 12} L${sx},${yy - 14} Q${sx},${yy} ${sx + 14},${yy} L${stopX - 12},${yy}" class="cn-ln${isSchool(c) ? '' : ' else'}" stroke="${col}" stroke-width="4"/>` + g;
+    g += `<g class="cn-stop${isSchool(c) ? ' own' : ''}"><rect x="${stopX - 12}" y="${yy - 9}" width="24" height="18" rx="6"/><text x="${stopX + 20}" y="${yy + 5}">${esc(c.title)}</text></g>`; });
+  return `<div class="cn-mapwrap"><svg class="cn-map cn-map-narrow" viewBox="0 0 ${W} ${H}" role="img" aria-label="Connections from ${esc(D.strands[line].name)} to postgraduate courses at Hallam">${g}</svg></div>
+    <p class="cn-key"><span class="cn-k1"></span> School of Sport and Physical Activity course <span class="cn-k2"></span> Elsewhere at Hallam <span class="cn-k3"></span> Filled centre: further study needed or often asked for</p>`;
 }
 
 /* A small route map: pathways (interchange) on the left, connecting courses on the right */
