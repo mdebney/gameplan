@@ -28,14 +28,24 @@ function parsePay(p){ // same rule as the Pay page: annual salaries only
   return v.length && Math.max(...v) <= Math.min(...v) * 2.2 ? (Math.min(...v) + Math.max(...v)) / 2 : null;
 }
 
-const jobs = J.filter(j => j.f);
-if(!jobs.length) return;
+const all = J.filter(j => j.f);
+if(!all.length) return;
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const firstFound = all.reduce((m, j) => j.f < m ? j.f : m, all[0].f), lastFound = all.reduce((m, j) => j.f > m ? j.f : m, all[0].f);
+// Adverts that had already closed before regular recording began are kept as dated examples,
+// but they were gathered selectively (for example a look back at pre-season football recruitment),
+// so they would skew both the weekly counts and the month-by-month trends. Leave them out of the charts.
+const jobs = all.filter(j => !(isDate(j.c) && j.c < weekOf(firstFound)));
+const older = all.length - jobs.length;
+// The month an advert counts in: its closing date when we have one (the advert was open then),
+// otherwise the date we found it. A closing date after our latest records counts as the date found.
+const when = j => isDate(j.c) && j.c <= lastFound ? j.c : j.f;
 // every week from the first record to the latest, so quiet weeks show as gaps, not missing bars
-const first = weekOf(jobs.reduce((m, j) => j.f < m ? j.f : m, jobs[0].f));
-const last = weekOf(jobs.reduce((m, j) => j.f > m ? j.f : m, jobs[0].f));
+const first = weekOf(firstFound);
+const last = weekOf(lastFound);
 const weeks = []; for(let d = day(first); iso(d) <= last; d.setUTCDate(d.getUTCDate() + 7)) weeks.push(iso(d));
 // every month from the first record to the latest
-const months = []; { const m0 = monthOf(jobs.reduce((m, j) => j.f < m ? j.f : m, jobs[0].f)), m1 = monthOf(jobs.reduce((m, j) => j.f > m ? j.f : m, jobs[0].f));
+const months = []; { const m0 = monthOf(firstFound), m1 = monthOf(lastFound);
   for(let y = +m0.slice(0, 4), mo = +m0.slice(5); `${y}-${String(mo).padStart(2, '0')}` <= m1; mo === 12 ? (y++, mo = 1) : mo++) months.push(`${y}-${String(mo).padStart(2, '0')}`); }
 if(mode === 'off' || (mode === 'auto' && weeks.length < MIN_WEEKS)){ box.hidden = true; return; }
 
@@ -93,20 +103,21 @@ const lastWeek = weeks[weeks.length - 1];
 const local = jobs.filter(j => j.r === 'local').length;
 const strands = [...ORDER, 'wider'].filter(s => D.strands[s]).map(s => ({s, name:D.strands[s].name, n:jobs.filter(j => j.s === s).length, w:jobs.filter(j => j.s === s && weekOf(j.f) === lastWeek).length})).filter(x => x.n); // route map order, never ranked
 const STEPS = [['early', 'Starting out'], ['mid', 'Building experience'], ['lead', 'Leading'], ['top', 'Most senior roles']];
-const pay = STEPS.map(([st, label]) => ({label, pts:months.map(m => { const v = jobs.filter(j => j.cs === st && monthOf(j.f) === m).map(j => parsePay(j.p)).filter(Boolean); return {m, v:v.length >= MINPAY ? med(v) : null, n:v.length}; })}));
+const pay = STEPS.map(([st, label]) => ({label, pts:months.map(m => { const v = jobs.filter(j => j.cs === st && monthOf(when(j)) === m).map(j => parsePay(j.p)).filter(Boolean); return {m, v:v.length >= MINPAY ? med(v) : null, n:v.length}; })}));
 const payMax = nice(Math.max(30000, ...pay.flatMap(p => p.pts.map(x => x.v || 0))));
 const ASKS = [['Professional registration', 'Professional registration'], ['Postgraduate study', 'A postgraduate qualification'], ['Sport-related degree', 'A sport-related degree'], ['Award or certificate', 'An award or certificate']];
-const asks = ASKS.map(([key, label]) => ({label, pts:months.map(m => { const here = jobs.filter(j => monthOf(j.f) === m); return {m, v:here.length >= 10 ? here.filter(j => (j.ask || []).includes(key)).length / here.length : null, n:here.length}; })}));
+const asks = ASKS.map(([key, label]) => ({label, pts:months.map(m => { const here = jobs.filter(j => monthOf(when(j)) === m); return {m, v:here.length >= 10 ? here.filter(j => (j.ask || []).includes(key)).length / here.length : null, n:here.length}; })}));
 const pct = v => Math.round(v * 100) + '%';
 
 /* ---------- render ---------- */
 const early = weeks.length < MIN_WEEKS;
 box.innerHTML = `
   <div class="sec-head"><h2 id="trendsh">How the sector is changing</h2>
-  <p>Every advert we record is kept and dated, so over time these charts can show how advertised pay moves and what employers ask for. Advert counts reflect how much we have searched as well as the sector itself, so they are not a measure of how much each career is hiring.</p></div>
+  <p>Every advert we record is kept and dated, so over time these charts can show how advertised pay moves and what employers ask for. Advert counts reflect how much we have searched as well as the sector itself, so they are not a measure of how much each career is hiring.</p>
+  ${older ? `<p class="tr-sub">These charts cover adverts that were still open when records started in the week of ${wkLabel(first)} ${day(first).getUTCFullYear()}. ${older} older adverts that had already closed are kept as examples elsewhere on the site but are not counted here.</p>` : ''}</div>
   ${early ? `<p class="tr-early" role="note"><b>Early preview.</b> Records started on ${wkLabel(first)} ${day(first).getUTCFullYear()}, so there are only ${weeks.length} week${weeks.length > 1 ? 's' : ''} of data. Trends become meaningful after about ${MIN_WEEKS} weeks.</p>` : ''}
   <div class="tr-stats">
-    <p><b>${jobs.length}</b><span>adverts recorded</span></p>
+    <p><b>${jobs.length}</b><span>adverts recorded while open</span></p>
     <p><b>${weeks.length}</b><span>week${weeks.length > 1 ? 's' : ''} of records</span></p>
     <p><b>${perWeek[perWeek.length - 1]}</b><span>found in the week of ${wkLabel(lastWeek)}</span></p>
     <p><b>${Math.round(local / jobs.length * 100)}%</b><span>in Sheffield and South Yorkshire</span></p>
@@ -118,11 +129,11 @@ box.innerHTML = `
       <ol class="tr-hbars">${strands.map(x => `<li><span class="tr-name">${esc(x.name)}</span><span class="tr-track"><i style="width:${(x.n / strands[0].n * 100).toFixed(1)}%"></i></span><span class="tr-n">${x.n}${x.w ? ` <small>+${x.w}</small>` : ''}</span></li>`).join('')}</ol></figure>
   </div>
   <h3 class="tr-h">Typical advertised pay at each career step, month by month</h3>
-  <p class="tr-sub">Middle of the advertised salary range, for adverts that give an annual salary. A month needs at least ${MINPAY} such adverts to show.</p>
+  <p class="tr-sub">Middle of the advertised salary range, for adverts that give an annual salary. Each advert counts in the month it closed, or the month we found it if it gives no closing date. A month needs at least ${MINPAY} such adverts to show.</p>
   <div class="tr-minis" id="trPay"></div>
   ${table('Typical advertised pay by career step and month', ['Career step', ...months.map(moLabel)], pay.map(p => [p.label, ...p.pts.map(x => x.v ? `${k(x.v)} (${x.n})` : '–')]))}
   <h3 class="tr-h">What adverts ask for, month by month</h3>
-  <p class="tr-sub">Share of adverts found that month that ask for each. A month needs at least 10 adverts to show.</p>
+  <p class="tr-sub">Share of adverts open that month that ask for each, counted by closing date (or the date found if there is none). A month needs at least 10 adverts to show.</p>
   <div class="tr-minis" id="trAsk"></div>
   ${table('Share of adverts asking for each requirement by month', ['Requirement', ...months.map(moLabel)], asks.map(a => [a.label, ...a.pts.map(x => x.v != null ? pct(x.v) : '–')]))}
 `;
