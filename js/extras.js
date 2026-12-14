@@ -273,7 +273,7 @@ function renderResult(){
 if($('#quizBody')) renderQ();
 
 /* ---------- tickets ---------- */
-const F = {region:'local', line:'', stage:'', fresh:false, disc:'', pop:'', area:'', ty:'', pay:'', ct:'', ask:'', full:false, q:'', sort:''};
+const F = {region:'local', line:'', stage:'', fresh:false, disc:'', pop:'', area:'', ty:'', pay:'', ct:'', ask:'', full:false, q:'', sort:'new'};
 const TYPES = [['job','Jobs'],['graduate-scheme','Graduate schemes'],['internship','Internships'],['placement','Placements'],['sandwich','Placement years'],['volunteer','Volunteering'],['self','Self-employed or freelance'],['course','Courses']];
 const PAYS = ['Paid','Expenses only','Voluntary','Not stated'];
 const CTS = ['Permanent','Fixed term','Full time','Part time','Casual or seasonal','Self-employed or freelance'];
@@ -285,7 +285,7 @@ const POPS = ['Elite and professional athletes','Club and grassroots players','C
 let shown = 12;
 function filtered(){
   return J.filter(j => (F.region === 'all' || j.r === F.region || (F.region === 'uk' && j.r === 'local')) && (!F.line || j.s === F.line) && (!F.stage || j.st === F.stage) && (!F.fresh || isNew(j)) && (!F.area || (j.ar || []).includes(F.area)) && (!F.ty || isTy(j, F.ty)) && (!F.pay || j.pay === F.pay) && (!F.ct || (j.ct || []).includes(F.ct)) && (!F.ask || (j.ask || []).includes(F.ask)) && (!F.full || !isKeyOnly(j)) && (!F.q || [j.t, j.e, j.l, j.sum, j.pw].join(' ').toLowerCase().includes(F.q)) && (!F.disc || (j.ds || []).includes(F.disc)) && (!F.pop || (j.po || []).includes(F.pop)))
-    .sort((a, b) => F.sort === 'new' ? ((b.f || '') > (a.f || '') ? 1 : (b.f || '') < (a.f || '') ? -1 : 0) : ((isOpen(b) - isOpen(a)) || ((a.c || '9999') < (b.c || '9999') ? -1 : 1)));
+    .sort((a, b) => F.sort === 'new' ? ((b.f || '') > (a.f || '') ? 1 : (b.f || '') < (a.f || '') ? -1 : 0) : ((b.c || '0000') > (a.c || '0000') ? 1 : (b.c || '0000') < (a.c || '0000') ? -1 : 0));
 }
 let jbarBound = false;
 function bindJbar(){
@@ -337,7 +337,7 @@ function renderTickets(){
   current = filtered();
   const box = $('#tickets');
   const where = F.region === 'all' ? 'everywhere' : F.region === 'local' ? 'in Sheffield and South Yorkshire' : F.region === 'uk' ? 'across the UK' : 'outside the UK';
-  $('#jcount').textContent = current.length ? `${current.length} ${current.length === 1 ? 'role' : 'roles'} ${where}${F.line ? ' on the ' + D.strands[F.line].name + ' pathway' : ''}. ${F.sort === 'new' ? 'Newest first' : 'Open adverts first'}.` : '';
+  $('#jcount').textContent = current.length ? `${current.length} ${current.length === 1 ? 'role' : 'roles'} ${where}${F.line ? ' on the ' + D.strands[F.line].name + ' pathway' : ''}. ${F.sort === 'new' ? 'Newest first' : 'By closing date, latest first'}.` : '';
   if(!current.length){ box.innerHTML = `<p class="jempty">Nothing here yet. New roles are added twice a week. Try <button class="linkbtn" id="jall">everywhere</button> instead.</p>`; $('#jall').onclick = () => { F.region = 'all'; renderFilters(); renderTickets(); }; $('#jmore').hidden = true; return; }
   box.innerHTML = current.slice(0, shown).map(ticket).join('');
   box.querySelectorAll('.tkt').forEach(b => b.onclick = () => openJob(current[+b.dataset.j]));

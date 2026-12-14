@@ -795,3 +795,17 @@ body.heroB .stats{margin-top:6px}
 body.screen .xhero > .ctas{display:none}
 /* Postgraduate connections map on phones: no sideways scrolling */
 .cn-map.cn-map-narrow{min-width:0;width:100%}
+/* Postgraduate: one pathway picker */
+.cn-pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
+.cn-pick label{font-weight:700}
+.cn-pick select{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);max-width:100%}
+.cn-fund{margin-top:12px}
+/* Caveats moved to the bottom of each page */
+.gtk{max-width:900px;margin:0 auto;padding:22px clamp(16px,4vw,48px) 8px;font-size:15px;color:var(--ink-2)}
+.gtk h2{font-size:18px;margin:0 0 8px;color:var(--ink)}
+.gtk p{margin:0 0 8px}
+.gtknote{font-size:14px;opacity:.85}
+.gtknote a{color:inherit}
+/* Route map fitted to a phone screen */
+.mapwrap.fit #map{min-width:0}
+@media (max-width:600px){.cn-overview{grid-template-columns:1fr 1fr;gap:8px}.cn-ov{padding:8px 10px;font-size:13px}.cn-ov span:last-child{font-size:12px}}
