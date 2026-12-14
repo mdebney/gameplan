@@ -634,7 +634,7 @@ body.heroB .stats{margin-top:6px}
 .gl{text-decoration:underline dotted currentColor;text-decoration-thickness:1.5px;text-underline-offset:4px}
 .gl::after{content:"?";display:inline-grid;place-items:center;width:15px;height:15px;margin-left:3px;border-radius:50%;font-size:10.5px;font-weight:700;line-height:1;vertical-align:2px;background:rgba(103,33,70,.12);color:var(--maroon);text-decoration:none}
 .xhero .gl::after,.sec-head.light .gl::after,.jobs .gl::after,.storiessec .gl::after{background:rgba(255,255,255,.22);color:#fff}
-.pg-index .xhero{padding-top:clamp(18px,2.5vw,32px)}
+.pg-index:not(.screen) .xhero{padding-top:clamp(18px,2.5vw,32px)}
 .bf-short{display:none}@media (max-width:620px){.bf-long{display:none}.bf-short{display:inline}.board-from{font-size:12px}}
 
 .gonote{font-size:14px;color:var(--ink-2);max-width:72ch;margin:18px 0 0}
@@ -784,3 +784,12 @@ body.heroB .stats{margin-top:6px}
 .jmap.zoomed{touch-action:none;cursor:grab}
 .jmap.zoomed:active{cursor:grabbing}
 .jmap:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:8px}
+
+/* Homepage: headline and purpose first, then the board, then the buttons */
+.pg-index:not(.screen) .xhero{align-items:end;row-gap:18px}
+.pg-index:not(.screen) .xhero .board{order:0;grid-column:1/-1}
+.pg-index:not(.screen) .xhero .lede{grid-column:2;margin:0;max-width:46ch}
+.pg-index:not(.screen) .xhero > .ctas{grid-column:1/-1}
+@media (max-width:980px){.pg-index:not(.screen) .xhero .lede{grid-column:1}}
+@media (max-width:600px){.pg-index:not(.screen) .xhero h1{font-size:34px;line-height:.95}.pg-index:not(.screen) .xhero .lede{font-size:16px}.pg-index:not(.screen) .xhero{row-gap:14px}}
+body.screen .xhero > .ctas{display:none}

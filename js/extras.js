@@ -185,7 +185,7 @@ if(!reduce && $('#stats')){
 
 /* ---------- quiz ---------- */
 const Q = [
-  {q:"It's Saturday. Where would you rather be?", a:[
+  {q:"Picture a working day you'd love. Where are you?", a:[
     ['Pitch-side, ready to treat any injuries', {therapy:2, perf:1}],
     ['In the gym, coaching someone through a workout', {fitness:2, coach:1}],
     ['Behind a laptop with match video or data', {analysis:2, research:1}],
