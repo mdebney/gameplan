@@ -12,6 +12,10 @@ const LINES = [...ORDER, 'wider'].filter(s => D.strands[s]);
 const COURSES = Object.keys(D.courses);
 const WIN = [['L5', 'Year 2'], ['L6S1', 'Year 3, semester 1'], ['L6S2', 'Year 3, semester 2']];
 const ASKS = ['Professional registration', 'Postgraduate study', 'Sport-related degree', 'Award or certificate'];
+const PGLIST = Array.isArray(D.pg.courses) ? D.pg.courses : Object.values(D.pg.courses || {});
+const pgFits = (id, c) => { const x = PGLIST.find(p => p.id === id); return !!x && (!x.bestFromUG || x.bestFromUG.includes(c)); };
+/* Core modules on this course that relate to a pathway, from each career role's own core-module links */
+const coreFor = (s, c) => [...new Set(D.roles.filter(r => r.strand === s).flatMap(r => (r.core || []).filter(x => x.c === c).map(x => x.m)))].sort((a, b) => a.localeCompare(b));
 const pgTitle = id => { const list = Array.isArray(D.pg.courses) ? D.pg.courses : Object.values(D.pg.courses || {}); const c = list.find(x => x.id === id); return c ? c.title : ''; };
 const range = x => x.n >= MINPAY && x.lo ? (Math.round(x.lo / 1000) === Math.round(x.hi / 1000) ? k(x.lo) : `${k(x.lo)}–${k(x.hi)}`) : '';
 const firstDate = J.reduce((m, j) => j.f && (!m || j.f < m) ? j.f : m, '');
@@ -40,6 +44,7 @@ function render(){
       <p class="rp-kicker">Game Plan · Course pathway report</p>
       <h2>${esc(C.name)}</h2>
       <p class="rp-meta">${[C.ucas ? `UCAS ${esc(C.ucas)}` : '', ...(C.accreditation || []).map(esc)].filter(Boolean).join(' · ')}</p>
+      <div class="rp-made"><p><b>Made for ${esc(C.name.replace('BSc (Hons) ', ''))}.</b> The electives, core modules and postgraduate options in this report are the ones for this course. Pay and example adverts come from jobs across the sector, so they are the same in every course report.</p>${excluded.size ? `<p>Not an elective on this course, because it is already covered in the core modules: ${[...excluded].map(esc).join('; ')}.</p>` : ''}</div>
       <p class="rp-meta">Built from ${J.length} job adverts recorded since ${fmtDate(firstDate)}${updated ? `, last updated ${fmtDate(updated)}` : ''}. Pay comes from adverts across the sector, not the salaries of Hallam graduates.</p>
     </header>
 
@@ -56,7 +61,8 @@ function render(){
     ${lines.map(l => {
       const S = D.strands[l.s], R = (S.routes || {})[course] || {};
       const wins = WIN.map(([w, label]) => ({label, mods: (R[w] || []).filter(m => !excluded.has(m))})).filter(x => x.mods.length);
-      const pg = (S.pg || []).map(pgTitle).filter(Boolean);
+      const pg = (S.pg || []).filter(id => pgFits(id, course)).map(pgTitle).filter(Boolean);
+      const core = coreFor(l.s, course);
       return `<section class="rp-line" id="rp-${l.s}" style="--c:${COLOURS[l.s] || '#888'}" aria-labelledby="rph-${l.s}">
         <h3 id="rph-${l.s}">${esc(S.name)}</h3>
         <p class="rp-blurb">${esc(S.blurb || '')}</p>
@@ -64,7 +70,8 @@ function render(){
           <div>
             <h4>Electives that help</h4>
             ${wins.length ? `<dl class="rp-mods">${wins.map(w => `<dt>${w.label}</dt><dd>${w.mods.map(esc).join('; ')}</dd>`).join('')}</dl>` : '<p class="rp-na">Open to any degree: your electives don\'t limit these careers.</p>'}
-            ${pg.length ? `<h4>Postgraduate options at Hallam</h4><ul class="rp-list">${pg.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+            ${core.length ? `<h4>Core modules that help</h4><ul class="rp-list">${core.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+            ${pg.length ? `<h4>Postgraduate options at Hallam</h4><ul class="rp-list">${pg.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` :(S.pg || []).length ? `<h4>Postgraduate options at Hallam</h4><p class="rp-na">None of the Hallam postgraduate courses on this pathway is listed as a typical next step from this course. That doesn't rule them out: check the entry requirements in <a href="next-steps.html?line=${l.s}#conn">Postgraduate study</a>.</p>` : ''}
           </div>
           <div>
             <h4>Pay as you progress</h4>

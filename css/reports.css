@@ -63,3 +63,7 @@
   .rp-jobs li{margin-bottom:4px}
   .rp-jobs a{color:var(--ink);text-decoration:none}
 }
+/* Course-specific summary */
+.rp-made{border-left:4px solid var(--crimson);background:rgba(172,20,90,.06);padding:10px 14px;margin:12px 0;border-radius:0 6px 6px 0}
+.rp-made p{margin:4px 0}
+@media print{.rp-made{background:none}}
