@@ -773,3 +773,14 @@ body.heroB .stats{margin-top:6px}
 
 /* Full module video button sits just under the taster video */
 .video+p{margin-top:14px}
+
+/* Jobs map zoom */
+.jzoom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.jzoom button{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+.jzoom button:hover:not(:disabled),.jzoom button:focus-visible{background:rgba(255,255,255,.18);outline:2px solid var(--amber);outline-offset:2px}
+.jzoom button:disabled{opacity:.4;cursor:default}
+#jzoomlvl{color:rgba(255,255,255,.75);font-size:14px}
+.jmap{touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
+.jmap.zoomed{touch-action:none;cursor:grab}
+.jmap.zoomed:active{cursor:grabbing}
+.jmap:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:8px}
