@@ -23,15 +23,38 @@ let mapView = 'uk', mapSet = J;
 const proj = (p, lat, lon) => [(lon - p.lon0) * p.cos * p.k, (p.lat1 - lat) * p.k];
 const LOCAL_BOX = {lat0:53.18, lat1:53.92, lon0:-2.45, lon1:-0.75};
 const LOCAL_TOWNS = [['Rotherham', 53.43, -1.36], ['Barnsley', 53.55, -1.48], ['Doncaster', 53.52, -1.13], ['Leeds', 53.80, -1.55], ['Manchester', 53.48, -2.24], ['Chesterfield', 53.24, -1.42], ['Huddersfield', 53.65, -1.78]];
+/* Zoom: zoomVB is the visible part of the main jobs map (null = the whole area).
+   Dots are re-grouped at each zoom level, so crowded areas separate as you zoom in. */
+let zoomVB = null;
+const MAXZOOM = 12;
+function baseVB(view){
+  const p = view === 'world' ? M.P.world : M.P.uk;
+  if(view !== 'local') return [0, 0, p.w, p.h];
+  const [x0, y0] = proj(p, LOCAL_BOX.lat1, LOCAL_BOX.lon0), [x1, y1] = proj(p, LOCAL_BOX.lat0, LOCAL_BOX.lon1); return [x0, y0, x1 - x0, y1 - y0];
+}
+function clampVB(v){
+  const b = baseVB(mapView); let [x, y, w] = v;
+  w = Math.min(b[2], Math.max(b[2] / MAXZOOM, w)); const h = w * b[3] / b[2];
+  x = Math.min(b[0] + b[2] - w, Math.max(b[0], x)); y = Math.min(b[1] + b[3] - h, Math.max(b[1], y));
+  return w >= b[2] - 0.01 ? null : [x, y, w, h];
+}
+function zoomAt(f, cx, cy){
+  const v = zoomVB || baseVB(mapView);
+  if(cx === undefined){ cx = v[0] + v[2] / 2; cy = v[1] + v[3] / 2; }
+  zoomVB = clampVB([cx - (cx - v[0]) / f, cy - (cy - v[1]) / f, v[2] / f]); drawMap();
+}
+function panBy(fx, fy){ const v = zoomVB; if(!v) return; zoomVB = clampVB([v[0] + v[2] * fx, v[1] + v[3] * fy, v[2]]); drawMap(); }
 function drawMap(boxSel, view, set, noteSel, mini){
   const box = $(boxSel || '#jmap'); if(!box || !M) return;
   view = view || mapView; set = set || mapSet;
   const p = view === 'world' ? M.P.world : M.P.uk;
-  let vb = [0, 0, p.w, p.h];
-  if(view === 'local'){ const [x0, y0] = proj(p, LOCAL_BOX.lat1, LOCAL_BOX.lon0), [x1, y1] = proj(p, LOCAL_BOX.lat0, LOCAL_BOX.lon1); vb = [x0, y0, x1 - x0, y1 - y0]; }
+  const main = !mini && !boxSel;
+  let vb = baseVB(view);
+  if(main && zoomVB) vb = zoomVB;
+  const zoomed = main && !!zoomVB;
   const zoom = p.w / vb[2], svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', vb.map(v => v.toFixed(1)).join(' ')); svg.setAttribute('role', 'img'); svg.setAttribute('class', 'v-' + view);
-  const inBoxPt = (j, g) => { if(view === 'world') return true; if(j.r === 'world') return false; if(view !== 'local') return true; const [x, y] = proj(p, g[0], g[1]); return x >= vb[0] && x <= vb[0] + vb[2] && y >= vb[1] && y <= vb[1] + vb[3]; };
+  const inBoxPt = (j, g) => { if(view !== 'world' && j.r === 'world') return false; if(view !== 'local' && !zoomed) return true; const [x, y] = proj(p, g[0], g[1]); return x >= vb[0] && x <= vb[0] + vb[2] && y >= vb[1] && y <= vb[1] + vb[3]; };
   const pts = []; set.forEach(j => (j.gs || (j.g ? [j.g] : [])).forEach(g => { if(inBoxPt(j, g)) pts.push({j, g}); }));
   const inView = [...new Set(pts.map(q => q.j))];
   svg.setAttribute('aria-label', `Map showing ${inView.length} jobs`);
@@ -56,16 +79,65 @@ function drawMap(boxSel, view, set, noteSel, mini){
   h += nums;
   svg.innerHTML = h; box.innerHTML = ''; box.appendChild(svg);
   if(mini) return;
-  const open = g => g.jobs.length === 1 ? openJob(g.jobs[0]) : openPlace(g.jobs);
+  if(main){ box.classList.toggle('zoomed', zoomed); const zl = $('#jzoomlvl'); if(zl) zl.textContent = zoomed ? `Zoomed in ${Math.round(baseVB(view)[2] / vb[2] * 10) / 10}×` : ''; const zo = $('#jzoom'); if(zo){ zo.querySelector('[data-z=out]').disabled = !zoomed; zo.querySelector('[data-z=reset]').disabled = !zoomed; zo.querySelector('[data-z=in]').disabled = baseVB(view)[2] / vb[2] >= MAXZOOM - 0.01; } }
+  const open = g => g.jobs.length === 1 ? openJob(g.jobs[0]) : openPlace(g.jobs, main ? g : null);
   svg.querySelectorAll('.jdot').forEach(c => { const g = groups[+c.dataset.i]; c.onclick = () => open(g); c.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(g); } }; });
   const noGeo = set.filter(j => !j.g && !j.gs).length;
-  if($(noteSel || '#jmapnote')) $(noteSel || '#jmapnote').textContent = `${inView.length} roles on this map.` + (noGeo ? ` ${noGeo} more are remote or nationwide, so they have no single place on the map.` : '') + ' Larger dots mean more roles; numbers show how many. Roles based at more than one site appear at each one.';
+  if($(noteSel || '#jmapnote')) $(noteSel || '#jmapnote').textContent = `${inView.length} roles ${zoomed ? 'in this part of the map' : 'on this map'}.` + (noGeo ? ` ${noGeo} more are remote or nationwide, so they have no single place on the map.` : '') + ' Larger dots mean more roles; numbers show how many. Roles based at more than one site appear at each one. Zoom in to separate crowded areas.';
 }
-function openPlace(jobs){
+function openPlace(jobs, g){
   const place = (jobs[0].l || '').split(/[,(]/)[0];
-  const h = `<ul class="roles">${jobs.map((j, i) => `<li><button data-pj="${i}"><span class="dot" style="background:${COLOURS[j.s]}"></span><span class="t">${esc(j.t)}<span class="lvl">${esc(STAGE[j.st] || '')}</span></span><span class="pay"></span><span class="m">${esc(j.e)}${isOpen(j) ? '' : ' · closed, example'}</span></button></li>`).join('')}</ul>`;
+  const h = (g ? `<p><button class="btn" id="jzoomhere">Zoom the map in here</button></p>` : '') + `<ul class="roles">${jobs.map((j, i) => `<li><button data-pj="${i}"><span class="dot" style="background:${COLOURS[j.s]}"></span><span class="t">${esc(j.t)}<span class="lvl">${esc(STAGE[j.st] || '')}</span></span><span class="pay"></span><span class="m">${esc(j.e)}${isOpen(j) ? '' : ' · closed, example'}</span></button></li>`).join('')}</ul>`;
   panel('#672146', `${jobs.length} roles`, `Near ${place}`, h);
   document.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => openJob(jobs[+b.dataset.pj]));
+  const zh = $('#jzoomhere'); if(zh) zh.onclick = () => { const v = zoomVB || baseVB(mapView); zoomVB = clampVB([g.x - v[2] / 6, g.y - v[3] / 6, v[2] / 3]); drawMap(); const c = $('#pclose'); if(c) c.click(); $('#jmap').focus(); };
+}
+/* Pointer, wheel and keyboard zoom for the main jobs map */
+function setupZoom(){
+  const box = $('#jmap'); if(!box || $('#jzoom')) return;
+  box.insertAdjacentHTML('beforebegin', `<div class="jzoom" id="jzoom" role="group" aria-label="Map zoom"><button data-z="in"><span aria-hidden="true">+</span> Zoom in</button><button data-z="out"><span aria-hidden="true">−</span> Zoom out</button><button data-z="reset">Show whole map</button><span id="jzoomlvl" aria-live="polite"></span></div>`);
+  $('#jzoom').querySelectorAll('button').forEach(b => b.onclick = () => { const z = b.dataset.z; if(z === 'in') zoomAt(2); else if(z === 'out') zoomAt(0.5); else { zoomVB = null; drawMap(); } });
+  box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Jobs map. Use plus and minus to zoom, and the arrow keys to move around when zoomed in.');
+  box.addEventListener('keydown', e => {
+    if(e.target !== box) return;
+    const k = e.key, mv = {ArrowLeft:[-.2, 0], ArrowRight:[.2, 0], ArrowUp:[0, -.2], ArrowDown:[0, .2]}[k];
+    if(k === '+' || k === '=') zoomAt(2); else if(k === '-' || k === '_') zoomAt(0.5); else if(k === '0') { zoomVB = null; drawMap(); } else if(mv && zoomVB) panBy(mv[0], mv[1]); else return;
+    e.preventDefault();
+  });
+  const pts = new Map(); let start = null, moved = false;
+  const svgPt = (svg, cx, cy) => { const r = svg.getBoundingClientRect(), v = svg.viewBox.baseVal; return [v.x + (cx - r.left) / r.width * v.width, v.y + (cy - r.top) / r.height * v.height]; };
+  const live = v => { const svg = box.querySelector('svg'); if(svg && v) svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); };
+  box.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false;
+    const svg = box.querySelector('svg'); if(!svg) return;
+    const v = zoomVB || baseVB(mapView), r = svg.getBoundingClientRect();
+    const ps = [...pts.values()];
+    start = {v, r, ps: ps.map(q => q.slice()), d: ps.length > 1 ? Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]) : 0};
+  });
+  box.addEventListener('pointermove', e => {
+    if(!pts.has(e.pointerId) || !start) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const ps = [...pts.values()], s0 = start, u = s0.v[2] / s0.r.width;
+    if(ps.length > 1 && s0.ps.length > 1){
+      const d = Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]), f = d / (s0.d || d);
+      const mx = (s0.ps[0][0] + s0.ps[1][0]) / 2, my = (s0.ps[0][1] + s0.ps[1][1]) / 2;
+      const cx = s0.v[0] + (mx - s0.r.left) * u, cy = s0.v[1] + (my - s0.r.top) * u;
+      const nv = clampVB([cx - (cx - s0.v[0]) / f, cy - (cy - s0.v[1]) / f, s0.v[2] / f]) || baseVB(mapView);
+      moved = true; start.pending = nv; live(nv);
+    } else if(zoomVB){
+      const dx = (ps[0][0] - s0.ps[0][0]) * u, dy = (ps[0][1] - s0.ps[0][1]) * u;
+      if(Math.abs(dx) + Math.abs(dy) > 3 * u){ moved = true; const nv = clampVB([s0.v[0] - dx, s0.v[1] - dy, s0.v[2]]); start.pending = nv; live(nv); try{ box.setPointerCapture(e.pointerId); }catch(_){} }
+    }
+  });
+  const end = e => {
+    if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if(start && start.pending !== undefined && pts.size === 0){ zoomVB = start.pending && start.pending[2] < baseVB(mapView)[2] - 0.01 ? clampVB(start.pending) : null; drawMap(); }
+    if(pts.size === 0) start = null;
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  box.addEventListener('click', e => { if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  box.addEventListener('dblclick', e => { const svg = box.querySelector('svg'); if(!svg) return; const [x, y] = svgPt(svg, e.clientX, e.clientY); zoomAt(2, x, y); });
+  box.addEventListener('wheel', e => { if(!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const svg = box.querySelector('svg'); if(!svg) return; const [x, y] = svgPt(svg, e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, x, y); }, {passive:false});
 }
 function setupMap(){
   if(!$('#jview')) return;
@@ -74,9 +146,10 @@ function setupMap(){
   $('#jview').querySelectorAll('button').forEach(b => b.onclick = () => {
     $('#jview').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     const map = b.dataset.v === 'map'; wrap.hidden = !map; tk.hidden = map; $('#jmore').parentElement.hidden = map;
-    if(map){ const r = window.YR2.F.region; mapView = r === 'world' ? 'world' : r === 'local' ? 'local' : 'uk'; syncMapBtns(); drawMap(); }
+    if(map){ const r = window.YR2.F.region, nv = r === 'world' ? 'world' : r === 'local' ? 'local' : 'uk'; if(nv !== mapView) zoomVB = null; mapView = nv; syncMapBtns(); drawMap(); }
   });
-  $('#jmapview').querySelectorAll('button').forEach(b => b.onclick = () => { mapView = b.dataset.m; syncMapBtns(); window.YR2.setRegion(mapView === 'local' ? 'local' : mapView === 'world' ? 'world' : 'uk'); drawMap(); });
+  setupZoom();
+  $('#jmapview').querySelectorAll('button').forEach(b => b.onclick = () => { mapView = b.dataset.m; zoomVB = null; syncMapBtns(); window.YR2.setRegion(mapView === 'local' ? 'local' : mapView === 'world' ? 'world' : 'uk'); drawMap(); });
   if(new URLSearchParams(location.search).get('view') === 'map') setTimeout(() => $('#jview button[data-v=map]').click(), 0);
 }
 function syncMapBtns(){ $('#jmapview').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mapView)); }
@@ -468,7 +541,7 @@ setupMap(); renderPay(); renderPassport(); renderStories(); setupCard(); renderT
 document.querySelectorAll('.courses').forEach(c => c.addEventListener('click', () => setTimeout(renderGuide, 0)));
 const sb = $('#screenBtn'); if(sb) sb.onclick = enterScreen;
 if(/[?&]screen\b/.test(location.search) && $('#screenSide')) enterScreen();
-window.YR3 = {syncView: r => { mapView = r === 'local' ? 'local' : r === 'world' ? 'world' : 'uk'; if($('#jmapview')) syncMapBtns(); }, card, mapDots: set => { mapSet = set; if($('#jmapwrap') && !$('#jmapwrap').hidden) drawMap(); }};
+window.YR3 = {syncView: r => { const nv = r === 'local' ? 'local' : r === 'world' ? 'world' : 'uk'; if(nv !== mapView) zoomVB = null; mapView = nv; if($('#jmapview')) syncMapBtns(); }, card, mapDots: set => { mapSet = set; if($('#jmapwrap') && !$('#jmapwrap').hidden) drawMap(); }};
 if($('#tickets')) window.YR3.mapDots(window.YR2.filtered());
 // pay ladder grows when scrolled into view
 if(!reduce && $('#payladder')){ const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ io.disconnect(); renderPay(); } }), {threshold:.3}); io.observe($('#payladder')); }
