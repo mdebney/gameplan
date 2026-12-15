@@ -809,3 +809,9 @@ body.screen .xhero > .ctas{display:none}
 /* Route map fitted to a phone screen */
 .mapwrap.fit #map{min-width:0}
 @media (max-width:600px){.cn-overview{grid-template-columns:1fr 1fr;gap:8px}.cn-ov{padding:8px 10px;font-size:13px}.cn-ov span:last-child{font-size:12px}}
+/* Quiz: who's answering, and the extra result for people thinking about Hallam */
+.qwho button{font-weight:700}
+.qthink{background:#fff;border:1px solid var(--rule);border-left:6px solid var(--crimson);border-radius:12px;padding:14px 16px;margin:16px 0}
+.qthink h4{margin:0 0 6px;font-size:18px}
+.qthink ul{margin:8px 0;padding-left:20px}
+.qthink p{margin:6px 0}
