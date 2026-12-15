@@ -29,7 +29,8 @@ It also prints how often each course appears, so any lean towards one course sho
 """
 import json, sys, collections
 ALL = ['SES', 'SEH', 'ST', 'SC', 'PESS', 'SBM']
-F2C = {'sportsci': ['SES','SEH','ST','SC','PESS'], 'sandc': ['SES','SEH','ST','SC','PESS'], 'health': ['SES','SEH','ST'],
+F2C = {'sportsci': ['SES','SEH','ST','SC','PESS'], 'sandc': ALL,  # S&C electives are open on every course
+        'health': ['SES','SEH','ST'],
        'therapy': ['ST'], 'psych': ['SES'], 'nutrition': ['SES','SEH'], 'business': ['SBM']}
 # Subjects that restrict which courses fit. Wider subjects named alongside them ("sport science
 # or coaching") add their own courses; on their own, wider subjects or "sport-related" fit every course.
@@ -41,8 +42,8 @@ def degree_courses(texts):
   f = set()
   for x in texts: f |= set(fams(x))
   if not texts or 'any' in f or not (f & SPECIFIC): return False, list(ALL), f
-  cs = {c for x in f for c in F2C.get(x, []) + WIDER.get(x, [])}
-  return True, sorted(cs, key=ALL.index), f
+  cs = sorted({c for x in f for c in F2C.get(x, []) + WIDER.get(x, [])}, key=ALL.index)
+  return len(cs) < len(ALL), cs, f
 OVERRIDES = {  # title starts with: (courses, reason)
  'Sport Event Manager': (ALL, 'Degree helpful but no subject named; experience prioritised'),
  'Sports Journalist': (ALL, 'No degree subject required; published work counts'),
@@ -58,6 +59,7 @@ def fit(r):
   ess = [x for x in r.get('ess', []) if re.search(r'degree|qts|pgce|bsc|ba \(|undergraduate|graduate', x, re.I)]
   if not ess: return ALL, 'No degree subject named in the essential criteria'
   named, cs, f = degree_courses(ess)
+  if not named and 'sandc' in f: return ALL, 'S&C: open to every course; S&C-related electives help'
   if not named: return ALL, 'Essential criteria accept any or any sport-related degree'
   return cs, 'Essential criteria name: ' + ', '.join(sorted(f))
 if __name__ == '__main__':

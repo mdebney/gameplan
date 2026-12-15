@@ -86,9 +86,11 @@ DEG = re.compile(r'degree|qts|pgce|\bbsc\b|undergraduate|graduate', re.I)
 fit = {}
 for o in out:
     segs = [x for x in (o.get('rq') or []) + (o.get('qu') or []) if isinstance(x, str) and DEG.search(x)]
-    named, cs, _ = degree_courses(segs)
-    e = fit.setdefault(o['s'], {'n': 0, 'named': 0, 'meets': {c: 0 for c in ALLC}})
-    e['n'] += 1; e['named'] += named
+    named, cs, fm = degree_courses(segs)
+    sportrel = not named and bool(fm & {'sport', 'related', 'sandc', 'coaching', 'pe', 'analysis', 'sportsci'})
+    exp = any(isinstance(x, str) and re.search(r'experience', x, re.I) for x in (o.get('rq') or []))
+    e = fit.setdefault(o['s'], {'n': 0, 'named': 0, 'sport': 0, 'exp': 0, 'meets': {c: 0 for c in ALLC}})
+    e['n'] += 1; e['named'] += named; e['sport'] += sportrel; e['exp'] += exp
     for c in cs: e['meets'][c] += 1
 # Drift report for the run summary: where the adverts and the career-role research disagree
 for sid in sorted(fit):
