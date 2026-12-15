@@ -93,7 +93,9 @@ function render(){
       <div id="cnTicket"></div>
       ${compare(esc)}`;
     const pick = l => { line = l; cmp = []; draw(); history.replaceState(null, '', line ? '?line=' + line + '#conn' : location.pathname + '#conn'); };
-    box.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { pick(b.dataset.cl); const p = document.getElementById('cnPick'); if(p) p.focus(); });
+    box.querySelectorAll('[data-cl]').forEach(b => b.onclick = e => { e.preventDefault(); pick(b.dataset.cl); const p = document.getElementById('cnPick'); if(p) p.focus(); });
+    const fb = document.getElementById('cnFit'), wrap = box.querySelector('.cn-mapwrap');
+    if(fb && wrap){ fb.parentElement.hidden = !(fitMap || wrap.scrollWidth > wrap.clientWidth + 4); fb.onclick = () => { fitMap = !fitMap; draw(); const n = document.getElementById('cnFit'); if(n) n.focus(); }; }
     const sel = document.getElementById('cnPick'); if(sel) sel.onchange = () => { pick(sel.value); document.getElementById('cnPick').focus(); };
     box.querySelectorAll('[data-cid]').forEach(b => b.onclick = () => ticket(b.dataset.cid, esc));
     box.querySelectorAll('[data-cmp]').forEach(b => b.onchange = () => { const id = b.dataset.cmp; cmp = b.checked ? [...cmp.filter(x => x !== id), id].slice(-2) : cmp.filter(x => x !== id); draw(); const el = document.getElementById('cnCompare'); if(el && cmp.length === 2) el.scrollIntoView({behavior:'smooth', block:'nearest'}); });
@@ -142,13 +144,13 @@ function connMapNarrow(line, list, esc){
   const W = 400, sx = 22, stopX = 56, rowH = 34; let y = 74;
   const cy = {}; own.forEach(c => { cy[c.id] = y; y += rowH; }); if(own.length && other.length) y += 30; const otherTop = y; other.forEach(c => { cy[c.id] = y; y += rowH; });
   const H = y + 4, col = COLOURS[line], l = level(line), sy = 22;
-  let g = `<g class="cn-term"><circle cx="${sx}" cy="${sy}" r="11" fill="#fff" stroke="${col}" stroke-width="5"/>${l.k !== 'stay' ? `<circle cx="${sx}" cy="${sy}" r="4" fill="${col}"/>` : ''}<text x="${sx + 22}" y="${sy + 5}" class="cn-tl" fill="${col}">${esc(D.strands[line].name)}</text></g>`;
+  let g = `<a href="${location.pathname}#conn" data-cl="" class="cn-termlink" aria-label="Show all pathways"><g class="cn-term"><circle cx="${sx}" cy="${sy}" r="11" fill="#fff" stroke="${col}" stroke-width="5"/>${l.k !== 'stay' ? `<circle cx="${sx}" cy="${sy}" r="4" fill="${col}"/>` : ''}<text x="${sx + 22}" y="${sy + 5}" class="cn-tl" fill="${col}">${esc(D.strands[line].name)}</text></g></a>`;
   if(own.length) g += `<text x="${stopX + 22}" y="${74 - 18}" class="cn-grp">School of Sport and Physical Activity</text>`;
   if(other.length) g += `<text x="${stopX + 22}" y="${otherTop - 18}" class="cn-grp">Elsewhere at Hallam</text>`;
   list.forEach(c => { const yy = cy[c.id];
     g = `<path d="M${sx},${sy + 12} L${sx},${yy - 14} Q${sx},${yy} ${sx + 14},${yy} L${stopX - 12},${yy}" class="cn-ln${isSchool(c) ? '' : ' else'}" stroke="${col}" stroke-width="4"/>` + g;
     g += `<g class="cn-stop${isSchool(c) ? ' own' : ''}"><rect x="${stopX - 12}" y="${yy - 9}" width="24" height="18" rx="6"/><text x="${stopX + 20}" y="${yy + 5}">${esc(c.title)}</text></g>`; });
-  return `<div class="cn-mapwrap"><svg class="cn-map cn-map-narrow" viewBox="0 0 ${W} ${H}" role="img" aria-label="Connections from ${esc(D.strands[line].name)} to postgraduate courses at Hallam">${g}</svg></div>
+  return `<div class="cn-mapwrap"><svg class="cn-map cn-map-narrow" viewBox="0 0 ${W} ${H}" role="group" aria-label="Connections from ${esc(D.strands[line].name)} to postgraduate courses at Hallam">${g}</svg></div>
     <p class="cn-key"><span class="cn-k1"></span> School of Sport and Physical Activity course <span class="cn-k2"></span> Elsewhere at Hallam <span class="cn-k3"></span> Filled centre: further study needed or often asked for</p>`;
 }
 
@@ -168,11 +170,14 @@ function connMap(line, list, esc){
   lines.forEach(s => (D.strands[s].pg || []).forEach(id => { if(cy[id] === undefined) return; const y1 = ly[s], y2 = cy[id], mx = (lx + cx) / 2;
     g += `<path d="M${lx + 12},${y1} C${mx},${y1} ${mx},${y2} ${cx - 10},${y2}" class="cn-ln${byId(id) && isSchool(byId(id)) ? '' : ' else'}" stroke="${COLOURS[s]}" stroke-width="${line ? 5 : 3}"/>`; }));
   lines.forEach(s => { const l = level(s);
-    g += `<g class="cn-term"><circle cx="${lx}" cy="${ly[s]}" r="11" fill="#fff" stroke="${COLOURS[s]}" stroke-width="5"/>${l.k !== 'stay' ? `<circle cx="${lx}" cy="${ly[s]}" r="4" fill="${COLOURS[s]}"/>` : ''}<text x="${lx - 20}" y="${ly[s] + 5}" text-anchor="end" class="cn-tl" fill="${COLOURS[s]}">${esc(D.strands[s].short || D.strands[s].name)}</text></g>`; });
+    const nm = D.strands[s].short || D.strands[s].name, to = line ? '' : s;
+    g += `<a href="${to ? '?line=' + to : location.pathname}#conn" data-cl="${to}" class="cn-termlink" aria-label="${line ? 'Show all pathways' : 'Show connections for ' + esc(D.strands[s].name)}"><g class="cn-term"><rect x="${lx - 20 - nm.length * 8.6}" y="${ly[s] - 15}" width="${nm.length * 8.6 + 36}" height="30" fill="transparent"/><circle cx="${lx}" cy="${ly[s]}" r="11" fill="#fff" stroke="${COLOURS[s]}" stroke-width="5"/>${l.k !== 'stay' ? `<circle cx="${lx}" cy="${ly[s]}" r="4" fill="${COLOURS[s]}"/>` : ''}<text x="${lx - 20}" y="${ly[s] + 5}" text-anchor="end" class="cn-tl" fill="${COLOURS[s]}">${esc(nm)}</text></g></a>`; });
   list.forEach(c => { const y = cy[c.id];
     g += `<g class="cn-stop${isSchool(c) ? ' own' : ''}"><rect x="${cx - 12}" y="${y - 9}" width="24" height="18" rx="6"/><text x="${cx + 20}" y="${y + 5}">${esc(c.title)}</text></g>`; });
-  return `<div class="cn-mapwrap" tabindex="0" role="region" aria-label="Connections map (scrolls sideways)"><svg class="cn-map" viewBox="0 0 1100 ${H}" role="img" aria-label="Connections from ${line ? esc(D.strands[line].name) : 'each career pathway'} to postgraduate courses at Hallam">${g}</svg></div>
+  return `<div class="cn-mapwrap${fitMap ? ' fit' : ''}" tabindex="0" role="region" aria-label="Connections map (scrolls sideways)"><svg class="cn-map" viewBox="0 0 1100 ${H}" role="group" aria-label="Connections from ${line ? esc(D.strands[line].name) : 'each career pathway'} to postgraduate courses at Hallam">${g}</svg></div>
+    <p class="cn-fitp" hidden><button class="linkbtn" id="cnFit" aria-pressed="${fitMap}">${fitMap ? 'Go back to the full-size map' : 'Fit the map to the screen width'}</button></p>
     <p class="cn-key"><span class="cn-k1"></span> School of Sport and Physical Activity course <span class="cn-k2"></span> Elsewhere at Hallam <span class="cn-k3"></span> Filled centre: further study needed or often asked for</p>`;
 }
+let fitMap = false;
 document.addEventListener('DOMContentLoaded', render);
 })();
