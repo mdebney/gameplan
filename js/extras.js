@@ -243,10 +243,24 @@ const Q = [
 const QMAX = {}; Q.forEach(q => q.a.forEach(a => Object.keys(a[1]).forEach(k => QMAX[k] = 0)));
 Object.keys(QMAX).forEach(k => QMAX[k] = Q.reduce((t, q) => t + Math.max(0, ...q.a.map(a => a[1][k] || 0)), 0));
 const qFit = (k, v) => v / Math.pow(QMAX[k] || 1, 0.75);
-let qi = 0, score = {}, lastTop = '';
+let qi = 0, score = {}, lastTop = '', who = document.body.classList.contains('screen') ? 'thinking' : '';
+const ALLC = Object.keys(D.courses);
+const cname = c => D.courses[c].name.replace('BSc (Hons) ', '');
+/* For someone thinking about Hallam: does this pathway have roles that ask for a particular degree? From each role's courses, judged from what employers and professional bodies ask for. */
+function directRoute(s){
+  const rs = D.roles.filter(r => r.strand === s), tight = rs.filter(r => (r.courses || ALLC).length < ALLC.length);
+  if(!rs.length || tight.length / rs.length < 0.25) return '';
+  const cs = ALLC.filter(c => tight.filter(r => r.courses.includes(c)).length / tight.length >= 0.5);
+  return cs.length && cs.length < ALLC.length ? `Some roles here ask for a particular degree. The most direct route is ${cs.map(cname).join(' or ')}.` : '';
+}
 function progress(){ if(!$('#trackFill')) return; const p = qi / Q.length * 100; $('#trackFill').style.width = p + '%'; $('#trackTrain').style.left = p + '%'; }
 function renderQ(){
   progress();
+  if(!who){
+    $('#quizBody').innerHTML = `<h3 class="qq">First, which fits you?</h3><div class="qa qwho"><button data-w="here">I'm at Hallam</button><button data-w="thinking">I'm thinking about Hallam</button></div>`;
+    $('#quizBody').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { who = b.dataset.w; renderQ(); });
+    return;
+  }
   if(qi >= Q.length) return renderResult();
   const it = Q[qi];
   $('#quizBody').innerHTML = `<p class="qn">Question ${qi+1} of ${Q.length}</p><h3 class="qq">${esc(it.q)}</h3><div class="qa">${it.a.map((a, i) => `<button data-i="${i}">${esc(a[0])}</button>`).join('')}</div>`;
@@ -262,13 +276,13 @@ function renderResult(){
   const podium = `<div class="podium" aria-label="Your top three career pathways">${order.map(i => { const [s] = top[i]; return `<div class="pod p${i + 1}" style="--c:${COLOURS[s]};--ct:${textOn(s)}"><span class="pname">${esc(D.strands[s].name)}</span><span class="pblock"><b>${['1st', '2nd', '3rd'][i]}</b></span></div>`; }).join('')}</div>`;
   $('#quizBody').innerHTML = `<h3 class="qq">Your podium</h3>${podium}<ol class="qres">${top.map(([s, v], i) => {
     const n = J.filter(j => j.s === s).length;
-    return `<li style="--c:${COLOURS[s]}"><span class="qbar" style="--w:${Math.round(v/max*100)}%"></span><div class="qrow"><b>${esc(D.strands[s].name)}</b><span class="qbtns"><button class="btn small" data-show="${s}">Show on the map</button><button class="btn small ghost" data-jobs="${s}">${n} real jobs</button></span></div><p>${esc(D.strands[s].blurb || '')}</p></li>`; }).join('')}</ol><p class="qcard"><button class="btn big" id="qcardbtn">Make my Game Plan card</button> <button class="linkbtn" id="qagain">Start again</button></p>`;
+    return `<li style="--c:${COLOURS[s]}"><span class="qbar" style="--w:${Math.round(v/max*100)}%"></span><div class="qrow"><b>${esc(D.strands[s].name)}</b><span class="qbtns"><button class="btn small" data-show="${s}">Show on the map</button><button class="btn small ghost" data-jobs="${s}">${n} real jobs</button></span></div><p>${esc(D.strands[s].blurb || '')}</p></li>`; }).join('')}</ol>${who === 'thinking' ? `<div class="qthink"><h4>Thinking about Hallam?</h4><p>All six of our courses can lead to most of these pathways. The electives you choose and the experience you build shape where you go.</p>${top.map(([s]) => directRoute(s)).filter(Boolean).length ? `<ul>${top.map(([s]) => { const d = directRoute(s); return d ? `<li><b>${esc(D.strands[s].name)}:</b> ${esc(d)}</li>` : ''; }).join('')}</ul>` : ''}<p><a class="btn small" href="#whyh">Why study with us</a> <a class="btn small ghost" href="https://www.shu.ac.uk/open-days" target="_blank" rel="noopener">Come to an open day<span class="sr-only">, opens in a new tab</span></a></p></div>` : ''}<p class="qcard"><button class="btn big" id="qcardbtn">Make my Game Plan card</button> <button class="linkbtn" id="qagain">Start again</button></p>`;
   $('#qcardbtn').onclick = () => window.YR3 && window.YR3.card(top[0][0]);
   lastTop = top[0][0];
   $('#quizBody').querySelectorAll('[data-show]').forEach(b => b.onclick = () => { location.href = 'map.html?line=' + b.dataset.show; });
   $('#quizBody').querySelectorAll('[data-jobs]').forEach(b => b.onclick = () => { location.href = 'jobs.html?line=' + b.dataset.jobs; });
   try{ localStorage.setItem('gameplan.quiz', JSON.stringify(top.map(x => x[0]))); }catch(err){}
-  $('#qagain').onclick = () => { qi = 0; score = {}; renderQ(); };
+  $('#qagain').onclick = () => { qi = 0; score = {}; if(!document.body.classList.contains('screen')) who = ''; renderQ(); };
 }
 if($('#quizBody')) renderQ();
 
