@@ -78,7 +78,26 @@ except Exception:
     old_n = 0
 if old_n and len(out) < old_n * 0.9 and '--allow-shrink' not in sys.argv:
     problems.append(f'job count fell from {old_n} to {len(out)} (records are never deleted, so this suggests a bad data file; pass --allow-shrink if intended)')
-text = 'window.JOBS_DATA=' + json.dumps({'updated': j.get('updated'), 'jobs': out}, ensure_ascii=False, separators=(',', ':')) + ';\n'
+# Which courses meet each advert's degree requirement, totalled per pathway. Uses the same rules as
+# tools/course_fit.py, so the site's course guidance follows the adverts as the dataset grows.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from course_fit import degree_courses, ALL as ALLC, fit as role_fit
+DEG = re.compile(r'degree|qts|pgce|\bbsc\b|undergraduate|graduate', re.I)
+fit = {}
+for o in out:
+    segs = [x for x in (o.get('rq') or []) + (o.get('qu') or []) if isinstance(x, str) and DEG.search(x)]
+    named, cs, _ = degree_courses(segs)
+    e = fit.setdefault(o['s'], {'n': 0, 'named': 0, 'meets': {c: 0 for c in ALLC}})
+    e['n'] += 1; e['named'] += named
+    for c in cs: e['meets'][c] += 1
+# Drift report for the run summary: where the adverts and the career-role research disagree
+for sid in sorted(fit):
+    e = fit[sid]; rs = [r for r in D['roles'] if r['strand'] == sid]
+    if e['n'] < 20 or not rs: continue
+    ad = [c for c in ALLC if e['meets'][c] / e['n'] >= 0.9]
+    ro = [c for c in ALLC if sum(c in role_fit(r)[0] for r in rs) / len(rs) >= 0.9]
+    if set(ad) != set(ro): print(f'Course-fit drift on {sid}: adverts suggest {ad}, career roles suggest {ro}')
+text = 'window.JOBS_DATA=' + json.dumps({'updated': j.get('updated'), 'fit': fit, 'jobs': out}, ensure_ascii=False, separators=(',', ':')) + ';\n'
 if len(json.loads(text[text.index('=') + 1:].rstrip().rstrip(';'))['jobs']) != len(out): problems.append('output did not round-trip as JSON')
 if problems:
     sys.exit('SAFETY CHECK FAILED, data/jobs.js was NOT changed and nothing should be committed:\n- ' + '\n- '.join(problems))

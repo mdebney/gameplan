@@ -248,6 +248,13 @@ const ALLC = Object.keys(D.courses);
 const cname = c => D.courses[c].name.replace('BSc (Hons) ', '');
 /* For someone thinking about Hallam: does this pathway have roles that ask for a particular degree? From each role's courses, judged from what employers and professional bodies ask for. */
 function directRoute(s){
+  // Prefer what the adverts themselves ask for, once there are enough on the pathway; otherwise use the career-role research.
+  const fit = (window.JOBS_DATA && JOBS_DATA.fit || {})[s];
+  if(fit && fit.n >= 20){
+    const open = fit.n - fit.named, cs = ALLC.filter(c => fit.meets[c] / fit.n >= 0.95);
+    const base = `Of the ${fit.n} adverts we've recorded on this pathway so far, ${open} don't ask for a particular degree subject.`;
+    return fit.named / fit.n >= 0.25 && cs.length && cs.length < ALLC.length ? `${base} The rest mostly ask for a degree that ${cs.map(cname).join(', ').replace(/, ([^,]*)$/, ' or $1')} gives you.` : base;
+  }
   const rs = D.roles.filter(r => r.strand === s), tight = rs.filter(r => (r.courses || ALLC).length < ALLC.length);
   if(!rs.length || tight.length / rs.length < 0.25) return '';
   const cs = ALLC.filter(c => tight.filter(r => r.courses.includes(c)).length / tight.length >= 0.5);

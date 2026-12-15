@@ -30,7 +30,18 @@ import json, sys, collections
 ALL = ['SES', 'SEH', 'ST', 'SC', 'PESS', 'SBM']
 F2C = {'sportsci': ['SES','SEH','ST','SC'], 'sandc': ['SES','SEH','ST','SC'], 'health': ['SES','SEH','ST'],
        'therapy': ['ST'], 'psych': ['SES'], 'nutrition': ['SES','SEH'], 'business': ['SBM']}
-OPEN = {'any', 'sport', 'coaching', 'pe', 'teach', 'analysis'}
+# Subjects that restrict which courses fit. Wider subjects named alongside them ("sport science
+# or coaching") add their own courses; on their own, wider subjects or "sport-related" fit every course.
+SPECIFIC = set(F2C)
+WIDER = {'coaching': ['SC', 'PESS'], 'pe': ['PESS'], 'analysis': ['SES', 'SC', 'SBM'], 'teach': ALL}
+OPEN = {'any'}
+def degree_courses(texts):
+  """Which of our courses meet the degree requirement in these criteria. Returns (restricted?, courses, families)."""
+  f = set()
+  for x in texts: f |= set(fams(x))
+  if not texts or 'any' in f or not (f & SPECIFIC): return False, list(ALL), f
+  cs = {c for x in f for c in F2C.get(x, []) + WIDER.get(x, [])}
+  return True, sorted(cs, key=ALL.index), f
 OVERRIDES = {  # title starts with: (courses, reason)
  'Sport Event Manager': (ALL, 'Degree helpful but no subject named; experience prioritised'),
  'Sports Journalist': (ALL, 'No degree subject required; published work counts'),
@@ -44,11 +55,10 @@ def fit(r):
   for k, v in OVERRIDES.items():
     if r['t'].startswith(k): return v
   ess = [x for x in r.get('ess', []) if re.search(r'degree|qts|pgce|bsc|ba \(|undergraduate|graduate', x, re.I)]
-  f = set()
-  for x in ess: f |= set(fams(x))
   if not ess: return ALL, 'No degree subject named in the essential criteria'
-  if f & OPEN or not f: return ALL, 'Essential criteria accept any or any sport-related degree'
-  return sorted({c for x in f for c in F2C.get(x, [])}, key=ALL.index), 'Essential criteria name: ' + ', '.join(sorted(f))
+  named, cs, f = degree_courses(ess)
+  if not named: return ALL, 'Essential criteria accept any or any sport-related degree'
+  return cs, 'Essential criteria name: ' + ', '.join(sorted(f))
 if __name__ == '__main__':
   p = 'data/data.js'; s = open(p).read(); a = s.index('{'); b = s.rindex('}') + 1; d = json.loads(s[a:b])
   changed = 0
