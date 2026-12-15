@@ -815,3 +815,10 @@ body.screen .xhero > .ctas{display:none}
 .qthink h4{margin:0 0 6px;font-size:18px}
 .qthink ul{margin:8px 0;padding-left:20px}
 .qthink p{margin:6px 0}
+/* Postgraduate connections map: clickable pathways, fit to screen */
+.cn-termlink{cursor:pointer}
+.cn-termlink:hover .cn-tl,.cn-termlink:focus .cn-tl{text-decoration:underline}
+.cn-termlink:focus{outline:none}
+.cn-termlink:focus-visible circle{stroke-width:7}
+.cn-mapwrap.fit .cn-map{min-width:0;width:100%}
+.cn-fitp{margin:6px 0 0;font-size:14px}
