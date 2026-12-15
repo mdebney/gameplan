@@ -20,3 +20,12 @@ Scheduled searches (Monday night and Thursday night) update the job finds and th
     python3 tools/build_jobs.py /path/to/data.json
 
 This rewrites `data/jobs.js` only. Pages, styles and other data are never changed by the automatic runs.
+
+## Which courses each career role suits
+
+After adding or editing career roles in `data/data.js`, run:
+
+    python3 tools/course_fit.py            # report, including how often each course appears
+    python3 tools/course_fit.py --write    # update each role's `courses` and `coursesWhy`
+
+A role suits all six courses unless its essential criteria name a degree subject that only some courses give. Hand-checked roles are listed in the script. Course leaders should review the results once a year.
