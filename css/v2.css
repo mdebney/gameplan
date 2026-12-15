@@ -822,3 +822,6 @@ body.screen .xhero > .ctas{display:none}
 .cn-termlink:focus-visible circle{stroke-width:7}
 .cn-mapwrap.fit .cn-map{min-width:0;width:100%}
 .cn-fitp{margin:6px 0 0;font-size:14px}
+
+/* Keep screen-reader-only text inside scrolling boxes so it cannot widen the page on phones */
+.board,.cn-mapwrap,.mapwrap,.rline,.tablewrap{position:relative}
