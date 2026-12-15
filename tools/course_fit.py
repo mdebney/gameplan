@@ -11,7 +11,8 @@ FAM = [  # (family, regex) -- order irrelevant; a text can match several
  ('coaching', r"coaching|sports? coach"),
  ('pe', r"physical education|\bpe\b"),
  ('business', r"business|management|marketing|communications|journalism|media|events?\b|finance|accounting|economics|law\b|hr\b|human resources|commercial|leisure"),
- ('sport', r"sport-related|sport related|sports? (or|and) related|relevant (sport|subject|field|discipline)|related (subject|field|discipline)|in sport\b|sport,|leisure|recreation"),
+ ('sport', r"sport-related|sport related|sports? (or|and) related|degree in sports?\b(?! (and exercise )?science| therap| coach| management| business| psycholog| rehab)|in sport,|sport, leisure|leisure|recreation"),
+ ('related', r"relevant (sport|subject|field|discipline)|related (subject|field|discipline)"),
  ('any', r"any (degree|subject|discipline)|degree or equivalent|degree \(any|\bany\b.*degree|degree level|degree required|degree$|degree-level"),
 ]
 FAMRE=[(f,re.compile(p,re.I)) for f,p in FAM]
@@ -28,12 +29,12 @@ It also prints how often each course appears, so any lean towards one course sho
 """
 import json, sys, collections
 ALL = ['SES', 'SEH', 'ST', 'SC', 'PESS', 'SBM']
-F2C = {'sportsci': ['SES','SEH','ST','SC'], 'sandc': ['SES','SEH','ST','SC'], 'health': ['SES','SEH','ST'],
+F2C = {'sportsci': ['SES','SEH','ST','SC','PESS'], 'sandc': ['SES','SEH','ST','SC','PESS'], 'health': ['SES','SEH','ST'],
        'therapy': ['ST'], 'psych': ['SES'], 'nutrition': ['SES','SEH'], 'business': ['SBM']}
 # Subjects that restrict which courses fit. Wider subjects named alongside them ("sport science
 # or coaching") add their own courses; on their own, wider subjects or "sport-related" fit every course.
 SPECIFIC = set(F2C)
-WIDER = {'coaching': ['SC', 'PESS'], 'pe': ['PESS'], 'analysis': ['SES', 'SC', 'SBM'], 'teach': ALL}
+WIDER = {'sport': ALL, 'coaching': ['SC', 'PESS'], 'pe': ['PESS'], 'analysis': ['SES', 'SC', 'SBM'], 'teach': ALL}
 OPEN = {'any'}
 def degree_courses(texts):
   """Which of our courses meet the degree requirement in these criteria. Returns (restricted?, courses, families)."""
