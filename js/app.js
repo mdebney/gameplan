@@ -407,7 +407,7 @@ function renderResults(){
   const mix = $('#mix'), key = $('#mixkey'), list = $('#matches');
   if(!chosen.length){ mix.innerHTML = ''; key.innerHTML = '<li class="empty">Choose at least one elective to see your mix.</li>'; list.innerHTML = '<li class="empty" style="padding:12px 0">Your matches will appear here.</li>'; return; }
   const scored = D.roles.map(r => { let s = 0; r.els.forEach(e => { if(chosen.includes(e.m)) s += e.s; });
-    if(s && r.core.some(x => x.c === course)) s += 0.5; if(s && r.courses.includes(course)) s += 0.5; return {r, s}; }).filter(x => x.s > 0);
+    if(s && r.core.some(x => x.c === course)) s += 0.5; if(s && r.courses.includes(course)) s += (r.coursesPartial && r.coursesPartial[course]) ? 0.25 : 0.5; return {r, s}; }).filter(x => x.s > 0);
   const per = {}; scored.forEach(({r, s}) => per[r.strand] = (per[r.strand] || 0) + s);
   const tot = Object.values(per).reduce((a,b) => a + b, 0);
   const rows = Object.entries(per).sort((a,b) => b[1] - a[1]);
@@ -416,7 +416,7 @@ function renderResults(){
   key.querySelectorAll('[data-strand]').forEach(b => b.onclick = () => openStrand(b.dataset.strand));
   const lvlRank = {entry:0, 'early-career':1, 'needs-postgrad':2, senior:3};
   scored.sort((a,b) => b.s - a.s || lvlRank[a.r.lvl] - lvlRank[b.r.lvl]);
-  list.innerHTML = scored.slice(0, 12).map(({r}) => roleRow(r, esc(D.strands[r.strand].name) + ' · links to ' + r.els.filter(e => chosen.includes(e.m)).map(e => esc(short(e.m))).join(', '))).join('');
+  list.innerHTML = scored.slice(0, 12).map(({r}) => roleRow(r, esc(D.strands[r.strand].name) + ' · links to ' + r.els.filter(e => chosen.includes(e.m)).map(e => esc(short(e.m))).join(', ') + (r.coursesPartial && r.coursesPartial[course] ? ' · Usually asks for a sport science degree: your course covers some sport science, and relevant electives and experience help' : ''))).join('');
   wireRoles(list);
 }
 
