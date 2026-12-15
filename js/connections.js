@@ -112,7 +112,7 @@ function render(){
     const li = x => x && x.length ? '<ul>' + x.map(i => `<li>${esc(i)}</li>`).join('') + '</ul>' : '<span class="muted">Not stated</span>';
     return `<div id="cnCompare"><h2 class="cn-h">Compare connections</h2><table class="cn-ctab"><thead><tr><th></th><th scope="col">${esc(a.title)}</th><th scope="col">${esc(b.title)}</th></tr></thead><tbody>
       ${row('Where', c => isSchool(c) ? 'School of Sport and Physical Activity' : 'Elsewhere at Hallam')}
-      ${row('Length', c => esc(c.length || ''))}${row('Study mode', c => esc(c.mode || ''))}${row('Fees', c => esc(c.fees || ''))}
+      ${row('Length', c => esc(c.length || ''))}${row('Study mode', c => esc(c.mode || ''))}${row('Fees', c => c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">On the course page<span class="sr-only">, opens in a new tab</span></a>` : '')}
       ${row('Hallam graduate discount', c => DISCOUNT && (DISCOUNT.appliesTo || []).includes(c.id) ? 'Yes, if eligible' : 'Not listed for this course')}
       ${row('Entry', c => li(c.entryRequirements))}${row('Accreditation', c => li(c.accreditation))}${row('Can lead to', c => li(c.leadsTo))}
       </tbody></table></div>`;
@@ -127,7 +127,7 @@ function render(){
       ${c.entryRequirements && c.entryRequirements.length ? `<h4>Entry requirements</h4>${li(c.entryRequirements)}` : ''}
       ${c.accreditation && c.accreditation.length ? `<h4>Accreditation</h4>${li(c.accreditation)}` : ''}
       ${c.helpfulElectives && c.helpfulElectives.length ? `<h4>Electives that relate well</h4>${li(c.helpfulElectives)}` : ''}
-      ${c.fees ? `<h4>Fees</h4><p>${esc(c.fees)}${disc ? ' Hallam graduates may get £2,000 off a full-time course.' : ''}</p>` : ''}
+      ${c.url ? `<h4>Fees</h4><p>Current fees are on the <a href="${esc(c.url)}" target="_blank" rel="noopener">course page<span class="sr-only">, opens in a new tab</span></a>.${disc ? ' Hallam graduates may get £2,000 off a full-time course.' : ''}</p>` : ''}
       ${c.notes ? `<h4>Good to know</h4><p>${esc(c.notes)}</p>` : ''}
       <p><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">See the course page</a></p><p class="cn-data">Checked on ${esc(PG.researchedOn || '')}. Always confirm details on the course page.</p></div>`;
     document.getElementById('cnClose').onclick = () => { el.innerHTML = ''; };
