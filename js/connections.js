@@ -175,9 +175,9 @@ function connMap(line, list, esc){
   list.forEach(c => { const y = cy[c.id];
     g += `<g class="cn-stop${isSchool(c) ? ' own' : ''}"><rect x="${cx - 12}" y="${y - 9}" width="24" height="18" rx="6"/><text x="${cx + 20}" y="${y + 5}">${esc(c.title)}</text></g>`; });
   return `<div class="cn-mapwrap${fitMap ? ' fit' : ''}" tabindex="0" role="region" aria-label="Connections map (scrolls sideways)"><svg class="cn-map" viewBox="0 0 1100 ${H}" role="group" aria-label="Connections from ${line ? esc(D.strands[line].name) : 'each career pathway'} to postgraduate courses at Hallam">${g}</svg></div>
-    <p class="cn-fitp" hidden><button class="linkbtn" id="cnFit" aria-pressed="${fitMap}">${fitMap ? 'Go back to the full-size map' : 'Fit the map to the screen width'}</button></p>
+    <p class="cn-fitp" hidden><button class="linkbtn" id="cnFit" aria-pressed="${fitMap}">${fitMap ? 'Show the map full size' : 'Fit the map to the screen'}</button></p>
     <p class="cn-key"><span class="cn-k1"></span> School of Sport and Physical Activity course <span class="cn-k2"></span> Elsewhere at Hallam <span class="cn-k3"></span> Filled centre: further study needed or often asked for</p>`;
 }
-let fitMap = false;
+let fitMap = NARROW.matches; // phones start with the whole map on screen; pinch to zoom
 document.addEventListener('DOMContentLoaded', render);
 })();
