@@ -825,3 +825,4 @@ body.screen .xhero > .ctas{display:none}
 
 /* Keep screen-reader-only text inside scrolling boxes so it cannot widen the page on phones */
 .board,.cn-mapwrap,.mapwrap,.rline,.tablewrap{position:relative}
+.qdeg{margin:10px 0}.qdeg ul{margin:4px 0 8px}

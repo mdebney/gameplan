@@ -247,11 +247,18 @@ let qi = 0, score = {}, lastTop = '', who = document.body.classList.contains('sc
 const ALLC = Object.keys(D.courses);
 const cname = c => D.courses[c].name.replace('BSc (Hons) ', '');
 /* For someone thinking about Hallam: does this pathway have roles that ask for a particular degree? From each role's courses, judged from what employers and professional bodies ask for. */
-function directRoute(s){
-  const rs = D.roles.filter(r => r.strand === s), tight = rs.filter(r => (r.courses || ALLC).length < ALLC.length);
-  if(!rs.length || tight.length / rs.length < 0.25) return '';
-  const cs = ALLC.filter(c => tight.filter(r => r.courses.includes(c)).length / tight.length >= 0.5);
-  return cs.length && cs.length < ALLC.length ? `Some roles here ask for a particular degree. The most direct route is ${cs.map(cname).join(' or ')}.` : '';
+const FAMLABEL = {therapy:'a sports therapy degree', psych:'an accredited psychology route', business:'a business or marketing degree', health:'a health science degree', sportsci:'a sport science degree', nutrition:'a nutrition qualification'};
+/* For someone thinking about Hallam: only mention a pathway when some of its roles need a subject that just one or two
+   of our courses give (from the career-role research, judged from employers' and professional bodies' criteria). */
+function specificNote(s){
+  const best = new Map();
+  D.roles.filter(r => r.strand === s && (r.courses || ALLC).length <= 2).forEach(r => {
+    const m = /^Essential criteria name: (.*)$/.exec(r.coursesWhy || ''), f = m ? m[1].split(', ') : [];
+    const subj = f.map(x => FAMLABEL[x]).find(Boolean); if(!subj) return;
+    const k = subj + '|' + r.courses.join(); best.set(k, {subj, cs: r.courses, n: ((best.get(k) || {}).n || 0) + 1});
+  });
+  const g = [...best.values()].sort((a, b) => b.n - a.n)[0];
+  return g ? `Some ${D.strands[s].name.split(' & ')[0].toLowerCase()} roles need ${g.subj}, which our ${g.cs.map(cname).join(' and ')} course gives you.` : '';
 }
 function progress(){ if(!$('#trackFill')) return; const p = qi / Q.length * 100; $('#trackFill').style.width = p + '%'; $('#trackTrain').style.left = p + '%'; }
 function renderQ(){
@@ -276,7 +283,7 @@ function renderResult(){
   const podium = `<div class="podium" aria-label="Your top three career pathways">${order.map(i => { const [s] = top[i]; return `<div class="pod p${i + 1}" style="--c:${COLOURS[s]};--ct:${textOn(s)}"><span class="pname">${esc(D.strands[s].name)}</span><span class="pblock"><b>${['1st', '2nd', '3rd'][i]}</b></span></div>`; }).join('')}</div>`;
   $('#quizBody').innerHTML = `<h3 class="qq">Your podium</h3>${podium}<ol class="qres">${top.map(([s, v], i) => {
     const n = J.filter(j => j.s === s).length;
-    return `<li style="--c:${COLOURS[s]}"><span class="qbar" style="--w:${Math.round(v/max*100)}%"></span><div class="qrow"><b>${esc(D.strands[s].name)}</b><span class="qbtns"><button class="btn small" data-show="${s}">Show on the map</button><button class="btn small ghost" data-jobs="${s}">${n} real jobs</button></span></div><p>${esc(D.strands[s].blurb || '')}</p></li>`; }).join('')}</ol>${who === 'thinking' ? `<div class="qthink"><h4>Thinking about Hallam?</h4><p>All six of our courses can lead to most of these pathways. The electives you choose and the experience you build shape where you go.</p>${top.map(([s]) => directRoute(s)).filter(Boolean).length ? `<ul>${top.map(([s]) => { const d = directRoute(s); return d ? `<li><b>${esc(D.strands[s].name)}:</b> ${esc(d)}</li>` : ''; }).join('')}</ul>` : ''}<p><a class="btn small" href="#whyh">Why study with us</a> <a class="btn small ghost" href="https://www.shu.ac.uk/open-days" target="_blank" rel="noopener">Come to an open day<span class="sr-only">, opens in a new tab</span></a></p></div>` : ''}<p class="qcard"><button class="btn big" id="qcardbtn">Make my Game Plan card</button> <button class="linkbtn" id="qagain">Start again</button></p>`;
+    return `<li style="--c:${COLOURS[s]}"><span class="qbar" style="--w:${Math.round(v/max*100)}%"></span><div class="qrow"><b>${esc(D.strands[s].name)}</b><span class="qbtns"><button class="btn small" data-show="${s}">Show on the map</button><button class="btn small ghost" data-jobs="${s}">${n} real jobs</button></span></div><p>${esc(D.strands[s].blurb || '')}</p></li>`; }).join('')}</ol>${who === 'thinking' ? `<div class="qthink"><h4>Thinking about Hallam?</h4><p>All six of our sport courses can lead into these areas. Your electives and experience shape where you go.</p>${top.map(([s]) => specificNote(s)).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}<p><a class="btn small" href="#whyh">Why study with us</a> <a class="btn small ghost" href="https://www.shu.ac.uk/open-days" target="_blank" rel="noopener">Come to an open day<span class="sr-only">, opens in a new tab</span></a></p></div>` : ''}<p class="qcard"><button class="btn big" id="qcardbtn">Make my Game Plan card</button> <button class="linkbtn" id="qagain">Start again</button></p>`;
   $('#qcardbtn').onclick = () => window.YR3 && window.YR3.card(top[0][0]);
   lastTop = top[0][0];
   $('#quizBody').querySelectorAll('[data-show]').forEach(b => b.onclick = () => { location.href = 'map.html?line=' + b.dataset.show; });
